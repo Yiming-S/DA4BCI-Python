@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "DA4BCI-Python"
+abstract: "A Python framework for domain adaptation in EEG-based brain-computer interfaces, with ten domain-adaptation methods behind a unified interface. Python port of the DA4BCI R package."
+authors:
+  - family-names: "Shen"
+    given-names: "Yiming"
+    affiliation: "University of Massachusetts Boston"
+    orcid: "https://orcid.org/0009-0004-6282-3755"
+  - family-names: "Degras"
+    given-names: "David"
+    affiliation: "University of Massachusetts Boston"
+    orcid: "https://orcid.org/0000-0002-7221-584X"
+version: "0.1.1"
+repository-code: "https://github.com/Yiming-S/DA4BCI-Python"
+url: "https://yimings.com.cn/portfolio/2026-python-package-da4bci/"
+license: MIT
+keywords:
+  - EEG
+  - brain-computer interface
+  - domain adaptation
+  - transfer learning
+  - Python
