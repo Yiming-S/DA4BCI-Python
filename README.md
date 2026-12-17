@@ -1,3 +1,7 @@
+If you used version 0.2.0 of the Python package, cite the archived release.
+
+> Shen, Y., & Degras, D. (2026). *DA4BCI-Python* (v0.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343490](https://doi.org/10.5281/zenodo.25343490)
+
 # DA4BCI-Python
 
 [![PyPI](https://img.shields.io/pypi/v/da4bci.svg)](https://pypi.org/project/da4bci/) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343489.svg)](https://doi.org/10.5281/zenodo.25343489) [![Tests](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml) [![Python version](https://img.shields.io/badge/Python-3.9%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE) [![Documentation](https://img.shields.io/badge/docs-parameters-325570)](docs/parameters.md) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](validation/README.md)
