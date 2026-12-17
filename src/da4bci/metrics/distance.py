@@ -18,19 +18,10 @@ def compute_distance_matrix(source, target, eps=1e-12):
     if target.ndim == 1:
         target = target[:, None]
 
-    cross_term = source @ target.T
-    source_norms = np.sum(source ** 2, axis=1)
-    target_norms = np.sum(target ** 2, axis=1)
-
-    d2 = source_norms[:, None] + target_norms[None, :] - 2.0 * cross_term
-    # A squared Euclidean distance is non-negative; any negative value here is a
-    # floating-point cancellation artifact (which grows with coordinate
-    # magnitude), so clamp to 0 rather than turning a real distance into NaN.
-    d2 = np.maximum(d2, 0.0)
-
-    if source is target or np.array_equal(source, target):
-        np.fill_diagonal(d2, 0.0)
-    return np.sqrt(d2)
+    # Subtract coordinates before squaring. Expanding the squared norm
+    # as a dot product loses precision for nearly identical observations.
+    from scipy.spatial.distance import cdist
+    return cdist(source, target, metric="euclidean")
 
 
 def compute_mmd(source, target, sigma):

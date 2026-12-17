@@ -1,5 +1,19 @@
 # Compare the R and Python implementations
 
+## Independent EEG feature extraction and classification
+
+Install the two packages' dependencies plus MNE-Python and the R package edfReader. Keep the three original EDF files in the R checkout as described in the [EEG tutorial](../examples/eeg/README.md). From this Python checkout run
+
+```sh
+python validation/compare_eeg.py --r-repo ../DA4BCI --output eeg-comparison
+```
+
+The script prints SHA-256 hashes of the EDF inputs, installs the local R package in a temporary library and runs each language's tutorial twice. First, each reads the same three EDF recordings independently. Then each reads its bundled feature table. The script compares R with Python for both inputs and checks each reader against the feature table.
+
+Trial identifiers, labels, counts, dimensions and predictions must match exactly. The absolute tolerance is 1e-10 for 630 feature values and 1e-7 for the output matrices, MMD, energy distance, accuracy and classifier scores. Each comparison covers 120 predictions across two targets and four conditions (baseline, CORAL, SA and PT). See `checks.csv` and the individual results under `edf/` and `csv/`. The 120 predictions reuse 30 target trials.
+
+## All ten methods on shared features
+
 With local clones of both repositories and their dependencies installed, run this
 command from the Python repository. It uses this checkout's Python source and
 installs the supplied R package into a temporary library.

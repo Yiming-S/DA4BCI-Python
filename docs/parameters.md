@@ -1,0 +1,60 @@
+# Python method parameters
+
+Use `domain_adaptation(source, target, method="sa", control=None)`. The source and target must be finite numeric matrices with the same ordered features. Let `ns` and `nt` be the row counts, `p` the number of columns and `n = ns + nt`. The output dictionary keeps the source and target row order. Always use the two returned matrices together.
+
+```python
+import numpy as np
+from da4bci import domain_adaptation, distance_summary, sigma_med
+
+rng = np.random.default_rng(20)
+source = rng.normal(size=(24, 5))
+target = rng.normal(size=(18, 5)) * [1, 2, 1, 0.5, 1]
+fit = domain_adaptation(source, target, method="sa", control={"k": 3})
+a, b = fit["weighted_source_data"], fit["target_data"]
+assert a.shape == (24, 3) and b.shape == (18, 3)
+print(distance_summary(a, b, sigma=sigma_med(a, b), include=["MMD", "Energy"]))
+```
+
+## Controls accepted by the [dispatcher](../src/da4bci/methods/__init__.py)
+
+The last column applies to both outputs. Pass the keys below in the `control` dictionary. Only M3D requires source class labels. None requires target labels.
+
+| Method | Defaults | Use | Output columns |
+| --- | --- | --- | --- |
+| `sa` | `k=10` | Align standardized principal subspaces. Use at least two rows per domain. | min(k, p, ns−1, nt−1) |
+| `coral` | `lambda=1e-5` | Regularize covariance estimates. Use either `{"lambda": 1e-4}` or `{"lam": 1e-4}`. | p |
+| `tca` | `k=10, sigma=1, mu=1` | Choose component count, Gaussian kernel bandwidth and positive regularization. | up to min(k, n) |
+| `mida` | `k=10, sigma=1, mu=0.1, max=True` | Set the component count, bandwidth and positive variance weight. The default rewards dependence on domain identity. Set `max=False` to penalize it. | up to min(k, n) |
+| `gfk` | `dim_subspace=10` | Choose the internal subspace size. Use a value below p to compare lower-dimensional subspaces. | p |
+| `rd` | None | Rotate the source covariance axes. | p |
+| `pt` | None | Align the mean and shrinkage covariance. | p |
+| `art` | None | Transport shrinkage covariance estimates. | p |
+| `ot` | `eps=None, maxit=1000, tol=1e-7, cost="sqeuclidean"` | Choose entropic regularization, iteration limit, tolerance and cost. The other cost is `"euclidean"`. | p |
+| `m3d` | `source_labels` required | Supply one class per source trial. See below for the two stages. | final projection size, at most n |
+
+### OT diagnostics
+
+With `eps=None`, OT takes the larger of 5% of the median cost and 1/500 of the maximum cost after removing column and then row minima. If both values vanish it uses 1. Check the returned `converged`, `residual`, `iterations` and `epsilon` before using the mapping.
+
+```python
+ot = domain_adaptation(source, target, "ot", {"maxit": 3000})
+print(ot["converged"], ot["residual"], ot["iterations"], ot["epsilon"])
+```
+
+### M3D stages
+
+```python
+labels = (source[:, 0] > 0).astype(int)
+model = domain_adaptation(source, target, "m3d", {"source_labels": labels})
+print(model["weighted_source_data"].shape, model["target_data"].shape)
+```
+
+- `stage1` defaults to `{"method": "tca", "control": {"k": None, "sigma": 1}}`. Automatic selection uses standardized pooled PCA with `expl_var=0.90` and `max_dim=30`.
+- `stage2` defaults to `{"method": "sa", "control": {"k": 10}}`. Its `k` controls SA. Its `control["dim_subspace"]` sets the final projection size and defaults to the smaller of the first stage's k and `max_dim`, capped at n.
+- The remaining defaults are `l_iter=10`, `lambda_ridge=0.01`, `eta_kernel=0.1` and `label_offset=0`. See the [implementation](../src/da4bci/methods/m3d.py) for the iterative update.
+
+## Distance measures
+
+Use `distance_summary(a, b, include=[...])` to select from `MMD`, `MMD2`, `Energy`, `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. Omit `include` to request all seven. Set `sigma` explicitly for comparable kernel bandwidths. PAD uses `pad_folds=5`, `pad_ridge=1e-3` and `pad_seed=0` by default. The default `format="list"` returns a dictionary. Use `format="table"` for metric and value columns.
+
+[Quick start](../README.md#quick-start) · [EEG example](../examples/eeg/README.md) · [R and Python comparisons](../validation/README.md)

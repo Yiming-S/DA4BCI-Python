@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Pairwise distances use SciPy coordinate differences to avoid cancellation for nearly identical rows.
+* The EEG tutorial compares a source-only classifier with CORAL, SA and PT.
+  The quick start uses both returned matrices for every comparison.
 * PT now uses a symmetric similarity transform to compute the principal
   square root, including when the two covariance matrices do not commute.
 * `evaluate_shift()` now reports MMD at bandwidth 1. Older values labeled
