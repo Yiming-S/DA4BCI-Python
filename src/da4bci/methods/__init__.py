@@ -1,5 +1,7 @@
 """Unified domain adaptation interface."""
 
+import numpy as np
+
 from da4bci.methods.tca import domain_adaptation_tca
 from da4bci.methods.sa import domain_adaptation_sa
 from da4bci.methods.mida import domain_adaptation_mida
@@ -12,6 +14,22 @@ from da4bci.methods.ot import domain_adaptation_ot
 from da4bci.methods.m3d import domain_adaptation_m3d
 
 
+def _check_2d(source_data, target_data):
+    """Validate that source/target are 2D with matching feature dimension."""
+    s = np.asarray(source_data)
+    t = np.asarray(target_data)
+    if s.ndim != 2 or t.ndim != 2:
+        raise ValueError(
+            "source_data and target_data must be 2D (n_samples, n_features); "
+            f"got shapes {s.shape} and {t.shape}."
+        )
+    if s.shape[1] != t.shape[1]:
+        raise ValueError(
+            "source_data and target_data must have the same number of features; "
+            f"got {s.shape[1]} and {t.shape[1]}."
+        )
+
+
 def domain_adaptation(source_data, target_data, method="sa", control=None):
     """Unified entry point for domain adaptation methods.
 
@@ -22,7 +40,7 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
     method : str
         One of 'tca', 'sa', 'mida', 'rd', 'coral', 'gfk', 'art', 'pt', 'ot', 'm3d'.
     control : dict or None
-        Method-specific parameters.
+        Method-specific parameters. CORAL accepts "lambda" or its alias "lam".
 
     Returns
     -------
@@ -30,6 +48,7 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
     """
     if control is None:
         control = {}
+    _check_2d(source_data, target_data)
 
     valid = ("tca", "sa", "mida", "rd", "coral", "gfk", "art", "pt", "ot", "m3d")
     if method not in valid:
@@ -57,7 +76,9 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
         return domain_adaptation_riemannian(source_data, target_data)
 
     elif method == "coral":
-        lam = control.get("lambda", 1e-5)
+        if "lambda" in control and "lam" in control:
+            raise ValueError("Pass only one of 'lambda' or its alias 'lam'.")
+        lam = control.get("lambda", control.get("lam", 1e-5))
         return domain_adaptation_coral(source_data, target_data, lam=lam)
 
     elif method == "gfk":
@@ -71,8 +92,8 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
         return domain_adaptation_pt(source_data, target_data)
 
     elif method == "ot":
-        eps = control.get("eps", 0.05)
-        maxit = control.get("maxit", 500)
+        eps = control.get("eps")
+        maxit = control.get("maxit", 1000)
         tol = control.get("tol", 1e-7)
         cost = control.get("cost", "sqeuclidean")
         return domain_adaptation_ot(source_data, target_data,

@@ -2,10 +2,11 @@
 
 import numpy as np
 from da4bci.metrics.distance import compute_mmd, compute_wasserstein
+from da4bci.metrics.kernels import _sample_rows
 
 
 def evaluate_shift(source, target, adapted_source, adapted_target):
-    """Report MMD and Wasserstein distances before/after adaptation.
+    """Report MMD (RBF bandwidth 1) and Wasserstein distances before/after adaptation.
 
     Returns a dict-of-lists matching R's data.frame structure::
 
@@ -13,8 +14,8 @@ def evaluate_shift(source, target, adapted_source, adapted_target):
 
     This matches R's ``evaluate_shift`` return value.
     """
-    mmd_before = compute_mmd(source, target, sigma=1)
-    mmd_after = compute_mmd(adapted_source, adapted_target, sigma=1)
+    mmd_before = float(np.sqrt(max(compute_mmd(source, target, sigma=1), 0.0)))
+    mmd_after = float(np.sqrt(max(compute_mmd(adapted_source, adapted_target, sigma=1), 0.0)))
     wass_before = compute_wasserstein(source, target)
     wass_after = compute_wasserstein(adapted_source, adapted_target)
 
@@ -25,7 +26,7 @@ def evaluate_shift(source, target, adapted_source, adapted_target):
     }
 
 
-def proxy_a_distance(Xs, Xt, folds=5, ridge=1e-3, seed=None):
+def proxy_a_distance(Xs, Xt, folds=5, ridge=1e-3, seed=0):
     """Proxy A-Distance via ridge LDA with K-fold CV.
 
     Returns
@@ -42,21 +43,14 @@ def proxy_a_distance(Xs, Xt, folds=5, ridge=1e-3, seed=None):
     n = X.shape[0]
     p = X.shape[1]
 
-    rng = np.random.RandomState(seed)
-    idx = rng.permutation(n)
-    X = X[idx]
-    y = y[idx]
-
-    # Stratified folds
-    idx0 = np.where(y == 0)[0]
-    idx1 = np.where(y == 1)[0]
-    K = max(2, min(folds, len(idx0), len(idx1)))
-
-    rng.shuffle(idx0)
-    rng.shuffle(idx1)
-    folds0 = np.array_split(idx0, K)
-    folds1 = np.array_split(idx1, K)
-    folds_idx = [np.sort(np.concatenate([folds0[k], folds1[k]])) for k in range(K)]
+    # Match the R stratified folds for every fixed integer seed.
+    idx = _sample_rows(n, n, seed)
+    idx0, idx1 = idx[y[idx] == 0], idx[y[idx] == 1]
+    K = min(folds, len(idx0), len(idx1))
+    if K < 2 or int(K) != K:
+        raise ValueError("PAD needs two folds and two rows per domain.")
+    K = int(K)
+    folds_idx = [np.sort(np.concatenate([idx0[k::K], idx1[k::K]])) for k in range(K)]
 
     pred = np.full(n, -1, dtype=int)
     for k in range(K):
@@ -94,7 +88,7 @@ def proxy_a_distance(Xs, Xt, folds=5, ridge=1e-3, seed=None):
 
 def distance_summary(source, target, sigma=None,
                      include=None, format="list",
-                     pad_folds=5, pad_ridge=1e-3, pad_seed=None):
+                     pad_folds=5, pad_ridge=1e-3, pad_seed=0):
     """Compute multiple distribution distance metrics.
 
     Parameters

@@ -20,6 +20,10 @@ def rbf_kernel(x, y, sigma, standard_scale=True):
     """
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
+    if x.ndim == 1:
+        x = x[:, None]
+    if y.ndim == 1:
+        y = y[:, None]
     assert x.shape[1] == y.shape[1], "x and y must have the same number of columns"
     assert sigma > 0, "sigma must be positive"
 
@@ -32,7 +36,23 @@ def rbf_kernel(x, y, sigma, standard_scale=True):
     return np.exp(-gamma * D2)
 
 
-def sigma_med(X, Y, m=400, seed=None):
+def _sample_rows(n, size, seed):
+    """Seeded partial Fisher-Yates permutation shared with the R package."""
+    if seed is None:
+        return np.random.default_rng().choice(n, size=size, replace=False)
+    if not np.isfinite(seed) or int(seed) != seed:
+        raise ValueError("Use an integer seed.")
+    state = int(seed) % 2147483646 + 1
+    idx = np.arange(n)
+    for i in range(-4, size):
+        state = (48271 * state) % 2147483647
+        if i >= 0:
+            j = i + int((state / 2147483647) * (n - i))
+            idx[i], idx[j] = idx[j], idx[i]
+    return idx[:size]
+
+
+def sigma_med(X, Y, m=400, seed=0):
     """Median-distance heuristic for RBF bandwidth.
 
     Parameters
@@ -42,6 +62,9 @@ def sigma_med(X, Y, m=400, seed=None):
     m : int
         Max rows to use for pairwise distances.
     seed : int or None
+        Subsampling seed. Defaults to 0 (not None) so the bandwidth — and thus
+        every RBF metric / KMM weight built on it — is reproducible run-to-run
+        and across machines when n1 + n2 > m.
 
     Returns
     -------
@@ -51,7 +74,8 @@ def sigma_med(X, Y, m=400, seed=None):
     Y = np.asarray(Y, dtype=float)
     assert X.shape[1] == Y.shape[1]
 
-    rng = np.random.RandomState(seed)
+    if m < 2 or int(m) != m:
+        raise ValueError("m must be an integer of at least 2")
     XY = np.vstack([X, Y])
     N = XY.shape[0]
 
@@ -61,7 +85,7 @@ def sigma_med(X, Y, m=400, seed=None):
         return float("nan")
 
     if N > m:
-        idx = rng.choice(N, size=m, replace=False)
+        idx = _sample_rows(N, int(m), seed)
         XY = XY[idx]
 
     from scipy.spatial.distance import pdist

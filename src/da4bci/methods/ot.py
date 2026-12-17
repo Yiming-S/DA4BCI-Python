@@ -3,7 +3,7 @@
 import numpy as np
 
 
-def domain_adaptation_ot(source_data, target_data, eps=0.05, maxit=500,
+def domain_adaptation_ot(source_data, target_data, eps=None, maxit=1000,
                          tol=1e-7, cost="sqeuclidean"):
     """Sinkhorn OT with barycentric mapping.
 
@@ -11,8 +11,11 @@ def domain_adaptation_ot(source_data, target_data, eps=0.05, maxit=500,
     ----------
     source_data : ndarray (n, d)
     target_data : ndarray (m, d)
-    eps : float > 0, entropy regularization.
-    maxit : int
+    eps : positive float or None
+        By default use the larger of 5% of the median cost and 1/500 of
+        the largest cost after subtracting column and then row minima.
+        For zero costs any positive value works and we use 1.
+    maxit : int, default 1000
     tol : float
     cost : str, 'sqeuclidean' or 'euclidean'.
 
@@ -23,8 +26,17 @@ def domain_adaptation_ot(source_data, target_data, eps=0.05, maxit=500,
     """
     Xs = np.asarray(source_data, dtype=float)
     Xt = np.asarray(target_data, dtype=float)
-    assert Xs.shape[1] == Xt.shape[1]
-    assert eps > 0
+    if Xs.ndim != 2 or Xt.ndim != 2 or Xs.shape[1] != Xt.shape[1] or not len(Xs) or not len(Xt):
+        raise ValueError("Provide nonempty matrices with equal feature counts")
+    if eps is not None and (not np.isfinite(eps) or eps <= 0):
+        raise ValueError("eps must be positive")
+    if not np.isfinite(maxit) or maxit < 1 or maxit != int(maxit):
+        raise ValueError("maxit must be a positive integer")
+    maxit = int(maxit)
+    if not np.isfinite(tol) or tol <= 0:
+        raise ValueError("tol must be positive")
+    if cost not in ("euclidean", "sqeuclidean"):
+        raise ValueError("cost must be 'euclidean' or 'sqeuclidean'")
 
     n = Xs.shape[0]
     m = Xt.shape[0]
@@ -40,7 +52,21 @@ def domain_adaptation_ot(source_data, target_data, eps=0.05, maxit=500,
     r = np.ones(n) / n
     c = np.ones(m) / m
 
-    K = np.exp(-C / eps)
+    # Row/column offsets preserve the balanced OT solution and prevent
+    # an entire row or column from underflowing at large costs.
+    shifted = C
+    if not np.isfinite(C).all():
+        raise ValueError("OT requires finite costs")
+    if eps is None or C.max() / eps > 500:
+        shifted = C - C.min(axis=0)
+        shifted = shifted - shifted.min(axis=1, keepdims=True)
+    if eps is None:
+        eps = float(max(0.05 * np.median(C), shifted.max() / 500))
+        if eps == 0:
+            eps = 1.0
+        if C.max() / eps <= 500:
+            shifted = C
+    K = np.exp(-shifted / eps)
     tiny = np.finfo(float).tiny
     K = np.maximum(K, tiny)
 
@@ -59,16 +85,17 @@ def domain_adaptation_ot(source_data, target_data, eps=0.05, maxit=500,
         Ktu = np.maximum(Ktu, tiny)
         v = c / Ktu
 
-        P = (u[:, None] * v[None, :]) * K
-
-        residual = max(np.max(np.abs(P.sum(axis=1) - r)),
-                       np.max(np.abs(P.sum(axis=0) - c)))
+        # Marginal residual without materializing the full n*m plan:
+        # the row marginal of P is u * (K @ v), the column marginal is v * (K.T @ u).
+        residual = max(np.max(np.abs(u * (K @ v) - r)),
+                       np.max(np.abs(v * Ktu - c)))
         if not np.isfinite(residual) or residual <= tol:
             break
 
     converged = np.isfinite(residual) and residual <= tol
 
-    # Barycentric mapping
+    # Transport plan (built once) + barycentric mapping
+    P = (u[:, None] * K) * v[None, :]
     rs = P.sum(axis=1)
     rs = np.maximum(rs, tiny)
     Xs_map = (P @ Xt) / rs[:, None]

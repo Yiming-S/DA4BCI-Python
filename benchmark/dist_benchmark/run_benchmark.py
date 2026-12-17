@@ -1,47 +1,34 @@
 #!/usr/bin/env python3
-"""
-DA4BCI Distribution Benchmark
-==============================
-Replicates the R package's ParallelTEST experiment:
+"""Run the DA4BCI synthetic feature benchmark from the Python repository."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+import json
+import os
+from pathlib import Path
+import platform
+from tempfile import TemporaryDirectory
+import time
 
-  6 original methods × 10 distribution‑shift scenarios
-  + 4 additional Python methods (ART, PT, OT, M3D)
-
-For every (method, distribution) pair the script records:
-  - runtime
-  - MMD, Energy distance, Mahalanobis before / after adaptation
-  - before / after PCA scatter plots (saved as PNG)
-
-Results are written to  results/  inside this directory.
-
-Usage:
-    python run_benchmark.py              # all methods, all distributions
-    python run_benchmark.py --quick      # small subset for smoke testing
-"""
-
-import os, sys, time, json, argparse, warnings
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
+import scipy
+import sklearn
+from sklearn.decomposition import PCA
 
-# ── Imports from da4bci ───────────────────────────────────────────────
-from da4bci.methods.tca import domain_adaptation_tca
-from da4bci.methods.sa import domain_adaptation_sa
-from da4bci.methods.coral import domain_adaptation_coral
-from da4bci.methods.gfk import domain_adaptation_gfk
-from da4bci.methods.mida import domain_adaptation_mida
-from da4bci.methods.riemannian import domain_adaptation_riemannian
-from da4bci.methods.art import domain_adaptation_art
-from da4bci.methods.pt import domain_adaptation_pt
-from da4bci.methods.ot import domain_adaptation_ot
-from da4bci.methods.m3d import domain_adaptation_m3d
-from da4bci.metrics.kernels import sigma_med
-from da4bci.metrics.distance import compute_mmd, compute_energy, compute_mahalanobis
+from da4bci import (
+    compute_distance_matrix, compute_energy, compute_mahalanobis, compute_mmd,
+    domain_adaptation, sigma_med,
+)
 
-OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
-
-# =====================================================================
-# 1.  Data generation  (mirrors R's generate_data exactly)
-# =====================================================================
-
+HERE = Path(__file__).resolve().parent
+METHODS = ("tca", "sa", "mida", "rd", "coral", "gfk", "art", "pt", "ot", "m3d")
+METRICS = {"mmd2": "MMD²", "energy": "Energy distance", "mahal": "Mahalanobis distance"}
+K = 10
+DATA_SEED = 2025
+LABEL_SEED = 42
+BANDWIDTH_SEED = 0
 DIST_NAMES = {
     1:  "Standard Normal",
     2:  "Uniform",
@@ -51,15 +38,15 @@ DIST_NAMES = {
     6:  "Poisson",
     7:  "Student-t",
     8:  "Binomial",
-    9:  "Normal (Another Variant)",
+    9:  "Normal (Target SD 3)",
     10: "Normal + Cauchy",
 }
 
 
-def generate_data(n_s, n_t, dist_type, fs=50, t=3, p=50, seed=2025):
-    """Generate source / target matrices matching the R benchmark.
+def generate_data(n_s, n_t, dist_type, fs=50, t=3, p=50, seed=DATA_SEED):
+    """Generate independent synthetic source and target samples.
 
-    Returns (source, target, dist_name)  with shapes (n_s*fs*t, p).
+    Returns (source, target, dist_name) with n_s*fs*t and n_t*fs*t rows.
     """
     rng = np.random.RandomState(seed + dist_type)  # reproducible per dist
     rows_s = n_s * fs * t
@@ -92,303 +79,194 @@ def generate_data(n_s, n_t, dist_type, fs=50, t=3, p=50, seed=2025):
     return src_gen(rows_s), tgt_gen(rows_t), DIST_NAMES[dist_type]
 
 
-# =====================================================================
-# 2.  Method registry
-# =====================================================================
-
-def _run_method(method_name, src, tgt, k, labels=None):
-    """Dispatch a single DA method; returns (adapted_src, adapted_tgt)."""
-    res = None
-    if method_name == "tca":
-        res = domain_adaptation_tca(src, tgt, k=k, sigma=10, mu=1e-5)
-    elif method_name == "sa":
-        res = domain_adaptation_sa(src, tgt, k=k)
-    elif method_name == "coral":
-        res = domain_adaptation_coral(src, tgt, lam=1e-5)
-    elif method_name == "gfk":
-        res = domain_adaptation_gfk(src, tgt, dim_subspace=k)
-    elif method_name == "mida":
-        res = domain_adaptation_mida(src, tgt, k=k, sigma=1, mu=0.1, maximize=True)
-    elif method_name == "rd":
-        res = domain_adaptation_riemannian(src, tgt)
-    elif method_name == "art":
-        res = domain_adaptation_art(src, tgt)
-    elif method_name == "pt":
-        res = domain_adaptation_pt(src, tgt)
-    elif method_name == "ot":
-        res = domain_adaptation_ot(src, tgt, eps=0.05, maxit=500)
-    elif method_name == "m3d":
-        if labels is None:
-            labels = np.random.RandomState(42).choice([1, 2, 3], size=src.shape[0])
-        res = domain_adaptation_m3d(
-            src, labels, tgt,
-            stage1={"method": "tca", "control": {"k": k, "sigma": 1}},
-            stage2={"method": "sa",  "control": {"k": k}},
-            l_iter=5, max_dim=k,
-        )
-    return res["weighted_source_data"], res["target_data"]
-
-
-# =====================================================================
-# 3.  Metric computation
-# =====================================================================
-
-def compute_metrics(src, tgt):
-    """Return dict of distribution distance metrics."""
-    sigma_bw = sigma_med(src, tgt)
+def method_options(method, x, y, sigma):
+    """Set comparable parameters before timing the adaptation call."""
+    if method == "ot":
+        # Row and column offsets do not change a balanced transport solution.
+        # The implementation removes them for large exponents. Bound the
+        # remaining dynamic range as well for the Cauchy stress case.
+        cost = compute_distance_matrix(x, y)**2
+        centered = cost - cost.min(axis=0)
+        centered -= centered.min(axis=1, keepdims=True)
+        eps = max(0.05 * np.median(cost), centered.max() / 500)
+        return {"eps": float(eps), "maxit": 15000, "tol": 1e-7}
+    tca = {"k": K, "sigma": sigma, "mu": 1e-5}
+    if method == "m3d":
+        return {
+            "source_labels": np.random.RandomState(LABEL_SEED).choice([1, 2, 3], len(x)),
+            "stage1": {"method": "tca", "control": tca},
+            "stage2": {"method": "sa", "control": {"k": K}},
+            "l_iter": 5, "max_dim": K,
+        }
     return {
-        "mmd":    float(compute_mmd(src, tgt, sigma=sigma_bw)),
-        "energy": float(compute_energy(src, tgt)),
-        "mahal":  float(compute_mahalanobis(src, tgt)),
+        "tca": tca,
+        "mida": {"k": K, "sigma": sigma, "mu": 0.1, "max": False},
+        "sa": {"k": K},
+        "coral": {"lambda": 1e-5},
+        "gfk": {"dim_subspace": K},
+    }.get(method, {})
+
+
+def compute_metrics(x, y, sigma):
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("Non-finite feature matrix")
+    values = {
+        "mmd2": float(compute_mmd(x, y, sigma=sigma)),
+        "energy": float(compute_energy(x, y)),
+        "mahal": float(compute_mahalanobis(x, y)),
     }
+    if not all(np.isfinite(v) for v in values.values()):
+        raise ValueError("Non-finite distribution metric")
+    return values
 
 
-# =====================================================================
-# 4.  Plotting
-# =====================================================================
-
-def save_comparison_plot(src, tgt, Zs, Zt, method, dist_id, dist_name, out_dir):
-    """Save a before/after PCA scatter plot (matching R's layout)."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from sklearn.decomposition import PCA
-
-    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5))
-
-    # Before
-    data_b = np.vstack([src, tgt])
-    coords_b = PCA(n_components=2).fit_transform(data_b)
-    n_s = src.shape[0]
-    axes[0].scatter(coords_b[:n_s, 0], coords_b[:n_s, 1],
-                    alpha=0.35, s=8, c="salmon", label="Source")
-    axes[0].scatter(coords_b[n_s:, 0], coords_b[n_s:, 1],
-                    alpha=0.35, s=8, c="mediumturquoise", label="Target")
-    axes[0].set_title(f"Before {dist_name}")
-    axes[0].set_xlabel("PC1"); axes[0].set_ylabel("PC2")
-    axes[0].legend(fontsize=8)
-
-    # After
-    data_a = np.vstack([Zs, Zt])
-    coords_a = PCA(n_components=2).fit_transform(data_a)
-    n_s2 = Zs.shape[0]
-    axes[1].scatter(coords_a[:n_s2, 0], coords_a[:n_s2, 1],
-                    alpha=0.35, s=8, c="salmon", label="Source")
-    axes[1].scatter(coords_a[n_s2:, 0], coords_a[n_s2:, 1],
-                    alpha=0.35, s=8, c="mediumturquoise", label="Target")
-    axes[1].set_title(f"After {dist_name}")
-    axes[1].set_xlabel("PC1"); axes[1].set_ylabel("PC2")
-    axes[1].legend(fontsize=8)
-
-    fig.suptitle(f"Method: {method} | DistType: {dist_id}", fontsize=13)
-    fig.tight_layout(rect=[0, 0, 1, 0.94])
-
-    fname = os.path.join(out_dir, f"{method}_dist_{dist_id}.png")
-    fig.savefig(fname, dpi=120)
+def save_comparison_plot(x, y, xs, yt, method, dist, out):
+    """Fit a separate two-component PCA to each pooled pair."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.8), constrained_layout=True)
+    for ax, a, b, label in zip(axes, (x, xs), (y, yt), ("Before", "After")):
+        fit = PCA(n_components=2, svd_solver="full")
+        scores = fit.fit_transform(np.vstack((a, b)))
+        for data, color, key in [(scores[:len(a)], "#2655AB", "Source"),
+                                 (scores[len(a):], "#D8651D", "Target")]:
+            ax.scatter(data[:, 0], data[:, 1], alpha=0.35, s=8,
+                       c=color, linewidths=0, label=key)
+        ax.set_title(f"{label}  ·  {a.shape[1]} features", fontsize=11)
+        var = fit.explained_variance_ratio_ * 100
+        ax.set_xlabel(f"PC1 ({var[0]:.1f}%)")
+        ax.set_ylabel(f"PC2 ({var[1]:.1f}%)")
+        ax.legend(fontsize=8, markerscale=2, loc="upper right")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+    fig.suptitle(f"{method.upper()}   /   {dist:02d}   {DIST_NAMES[dist]}", fontsize=14)
+    fig.supxlabel("PCA fits and axis limits are independent in each panel.", fontsize=9)
+    fig.savefig(out / f"{method}_dist_{dist}.png", dpi=120)
     plt.close(fig)
-    return fname
 
 
-# =====================================================================
-# 5.  Summary tables
-# =====================================================================
-
-def print_metric_table(records, metric_key, metric_label):
-    """Print a reduction‑% heatmap table: methods (rows) × dists (cols)."""
-    methods_seen = list(dict.fromkeys(r["method"] for r in records))
-    dists_seen   = sorted(set(r["dist"] for r in records))
-
-    lookup = {}
-    for r in records:
-        lookup[(r["method"], r["dist"])] = r
-
-    # Header
-    hdr = f"{'':>6}"
-    for d in dists_seen:
-        hdr += f" {d:>6}"
-    print(f"\n  {metric_label} reduction %  (positive = gap reduced)")
-    print(hdr)
-    print("  " + "-" * len(hdr))
-
-    for m in methods_seen:
-        row = f"{m:>6}"
-        for d in dists_seen:
-            r = lookup.get((m, d))
-            if r and r[f"{metric_key}_before"] > 0:
-                red = (1 - r[f"{metric_key}_after"] / r[f"{metric_key}_before"]) * 100
-                row += f" {red:>6.1f}"
-            else:
-                row += f" {'N/A':>6}"
-        print(row)
-
-
-def print_runtime_table(records):
-    methods_seen = list(dict.fromkeys(r["method"] for r in records))
-    dists_seen   = sorted(set(r["dist"] for r in records))
-
-    lookup = {}
-    for r in records:
-        lookup[(r["method"], r["dist"])] = r
-
-    hdr = f"{'':>6}"
-    for d in dists_seen:
-        hdr += f" {d:>8}"
-    hdr += f" {'avg':>8}"
-    print(f"\n  Runtime (ms)")
-    print(hdr)
-    print("  " + "-" * len(hdr))
-
-    for m in methods_seen:
-        row = f"{m:>6}"
-        times = []
-        for d in dists_seen:
-            r = lookup.get((m, d))
-            if r:
-                t = r["time_ms"]
-                times.append(t)
-                row += f" {t:>8.1f}"
-            else:
-                row += f" {'N/A':>8}"
-        avg = np.mean(times) if times else 0
-        row += f" {avg:>8.1f}"
-        print(row)
+def run_one(job):
+    method, dist, out = job
+    x, y, name = generate_data(10, 10, dist, seed=DATA_SEED)
+    sigma = float(sigma_med(x, y, m=400, seed=BANDWIDTH_SEED))
+    before = compute_metrics(x, y, sigma)
+    control = method_options(method, x, y, sigma)
+    start = time.perf_counter()
+    fit = domain_adaptation(x, y, method=method, control=control)
+    elapsed = (time.perf_counter() - start) * 1000
+    xs, yt = fit["weighted_source_data"], fit["target_data"]
+    after = compute_metrics(xs, yt, sigma)
+    record = {
+        "method": method, "dist": dist, "dist_name": name,
+        "seed": DATA_SEED + dist, "sigma": sigma, "input_dim": x.shape[1],
+        "output_dim": xs.shape[1], "time_ms": round(elapsed, 4), "status": "ok",
+        "control": {k: v for k, v in control.items() if k != "source_labels"},
+    }
+    if method == "m3d":
+        record["label_seed"] = LABEL_SEED
+    if method == "ot":
+        record.update(iterations=int(fit["iterations"]), residual=float(fit["residual"]),
+                      converged=bool(fit["converged"]))
+        if not record["converged"]:
+            raise RuntimeError(f"Sinkhorn did not converge in scenario {dist}: {record}")
+    for key in METRICS:
+        record[f"{key}_before"] = before[key]
+        record[f"{key}_after"] = after[key]
+    save_comparison_plot(x, y, xs, yt, method, dist, out)
+    print(f"{method.upper():5}  {dist:02d} {name:26} {elapsed:10.1f} ms", flush=True)
+    return record
 
 
-# =====================================================================
-# 6.  Main
-# =====================================================================
+def build_tables(records, workers):
+    methods = list(dict.fromkeys(r["method"] for r in records))
+    dists = sorted({r["dist"] for r in records})
+    rows = {(r["method"], r["dist"]): r for r in records}
+    lines = [
+        "# Synthetic distribution measurements", "",
+        f"{len(methods)} methods × {len(dists)} scenarios. Each domain has 1,500 rows and 50 input features.",
+        "See the [protocol](../../README.md) for the distributions and interpretation.",
+        "The [JSON records](benchmark_results.json) include all three measures before and after alignment,",
+        "bandwidths, parameters and elapsed times.", "",
+    ]
+    lines += [
+        "Read small baselines and projected features with care. Changes in scale and dimension",
+        "can affect the distances, and small denominators magnify percentage changes.",
+        "The percentages below are rounded to one decimal place. Each cell links to its PCA plot.", "",
+        "| Scenario | Source and target pair | Initial MMD² | Initial energy distance | Initial Mahalanobis distance |",
+        "| --- | --- | ---: | ---: | ---: |",
+    ]
+    for dist in dists:
+        rec = rows[methods[0], dist]
+        values = " | ".join(f"{rec[key + '_before']:.5g}" for key in METRICS)
+        lines.append(f"| {dist:02d} | {rec['dist_name']} | {values} |")
+    lines.append("")
+    for key, title in METRICS.items():
+        lines += [f"## {title} change", "",
+                  "Each value is 100 × (1 − after / before). Negative values indicate an increase.",
+                  "A zero baseline has no defined percentage.", "",
+                  "| Method | " + " | ".join(f"{d:02d}" for d in dists) + " |",
+                  "| --- |" + " ---: |" * len(dists)]
+        for method in methods:
+            row = [method.upper()]
+            for dist in dists:
+                rec = rows[method, dist]
+                base = rec[key + "_before"]
+                label = "n/a"
+                if base > 0:
+                    change = 100 * (1 - rec[key + "_after"] / base)
+                    label = f"{change:,.1f}%" if abs(change) >= 0.05 else "≈0%"
+                row.append(f"[{label}](pic/{method}_dist_{dist}.png)")
+            lines.append("| " + " | ".join(row) + " |")
+        lines.append("")
+    lines += ["## Elapsed time", "",
+              "Each call was timed once. The median summarizes the selected scenarios,",
+              "which use different distributions. Timing excludes parameter preparation,",
+              "distance calculations and plotting. Other workers can affect elapsed time.", "",
+              "| Method | Median (ms) | Minimum (ms) | Maximum (ms) |",
+              "| --- | ---: | ---: | ---: |"]
+    for method in methods:
+        times = [r["time_ms"] for r in records if r["method"] == method]
+        lines.append(f"| {method.upper()} | {np.median(times):.2f} | {min(times):.2f} | {max(times):.2f} |")
+    lines += ["", "## Run environment", "",
+              f"- {platform.system()} {platform.release()} on {platform.machine()}. Worker count = {workers}.",
+              f"- Python {platform.python_version()}, NumPy {np.__version__}, SciPy {scipy.__version__},",
+              f"  scikit-learn {sklearn.__version__}, Matplotlib {matplotlib.__version__}.", ""]
+    return "\n".join(lines)
+
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--quick", action="store_true",
-                        help="Run only 3 methods × 3 dists for quick testing")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--quick", action="store_true", help="Run nine cases in results_quick/")
+    parser.add_argument("--workers", type=int, default=1, help="Number of concurrent processes")
     args = parser.parse_args()
-
-    os.makedirs(OUT_DIR, exist_ok=True)
-    pic_dir = os.path.join(OUT_DIR, "pic")
-    os.makedirs(pic_dir, exist_ok=True)
-
-    # R tested 6 methods; we add ART, PT, OT, M3D
-    all_methods = ["tca", "sa", "mida", "rd", "coral", "gfk",
-                   "art", "pt", "ot", "m3d"]
-    all_dists = list(range(1, 11))
-
-    if args.quick:
-        all_methods = ["sa", "coral", "art"]
-        all_dists = [1, 3, 5]
-
-    # R uses: n_s=10, n_t=10 trials, fs=50, t=3 → 1500 rows, 50 features
-    n_s, n_t, fs, t_sec, p = 10, 10, 50, 3, 50
-    k = 10  # subspace dim (matches R's k=10)
-
-    total = len(all_methods) * len(all_dists)
-    records = []
-
-    print(f"DA4BCI Python Benchmark: {len(all_methods)} methods × "
-          f"{len(all_dists)} distributions = {total} runs")
-    print(f"Data shape per run: {n_s*fs*t_sec} × {p}")
-    print(f"Output: {OUT_DIR}\n")
-
-    done = 0
-    for method in all_methods:
-        for dist_id in all_dists:
-            done += 1
-            src, tgt, dist_name = generate_data(n_s, n_t, dist_id,
-                                                 fs=fs, t=t_sec, p=p)
-
-            # Metrics before
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                m_before = compute_metrics(src, tgt)
-
-            # Run DA
-            t0 = time.perf_counter()
-            try:
-                Zs, Zt = _run_method(method, src, tgt, k)
-                elapsed = (time.perf_counter() - t0) * 1000
-                status = "ok"
-            except Exception as e:
-                elapsed = (time.perf_counter() - t0) * 1000
-                status = f"FAIL: {e}"
-                Zs = Zt = None
-
-            # Metrics after
-            if Zs is not None:
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    try:
-                        m_after = compute_metrics(Zs, Zt)
-                    except Exception:
-                        m_after = {"mmd": float("nan"), "energy": float("nan"),
-                                   "mahal": float("nan")}
-            else:
-                m_after = {"mmd": float("nan"), "energy": float("nan"),
-                           "mahal": float("nan")}
-
-            rec = {
-                "method": method, "dist": dist_id, "dist_name": dist_name,
-                "time_ms": round(elapsed, 2), "status": status,
-                "mmd_before": m_before["mmd"], "mmd_after": m_after["mmd"],
-                "energy_before": m_before["energy"], "energy_after": m_after["energy"],
-                "mahal_before": m_before["mahal"], "mahal_after": m_after["mahal"],
-            }
-            records.append(rec)
-
-            # Progress
-            tag = "OK" if status == "ok" else status
-            print(f"  [{done:>3}/{total}] {method:>5} × dist {dist_id:>2} "
-                  f"({dist_name:<25}) {elapsed:>8.1f} ms  {tag}")
-
-            # Plot
-            if Zs is not None:
-                try:
-                    save_comparison_plot(src, tgt, Zs, Zt,
-                                         method, dist_id, dist_name, pic_dir)
-                except Exception:
-                    pass
-
-    # ── Save JSON ─────────────────────────────────────────────────────
-    with open(os.path.join(OUT_DIR, "benchmark_results.json"), "w") as f:
-        json.dump(records, f, indent=2, default=str)
-
-    # ── Summary tables ────────────────────────────────────────────────
-    ok_records = [r for r in records if r["status"] == "ok"]
-
-    print("\n" + "=" * 80)
-    print("  SUMMARY")
-    print("=" * 80)
-
-    print_runtime_table(ok_records)
-    print_metric_table(ok_records, "mmd", "MMD")
-    print_metric_table(ok_records, "energy", "Energy")
-    print_metric_table(ok_records, "mahal", "Mahalanobis")
-
-    # ── Per-method averages ───────────────────────────────────────────
-    print(f"\n  Per-method average across distributions")
-    print(f"{'method':>6} {'time_ms':>10} {'MMD_red%':>10} {'Energy_red%':>12} {'Mahal_red%':>12}")
-    print("  " + "-" * 58)
-
-    methods_seen = list(dict.fromkeys(r["method"] for r in ok_records))
-    for m in methods_seen:
-        rows = [r for r in ok_records if r["method"] == m]
-        avg_t = np.mean([r["time_ms"] for r in rows])
-        mmd_reds = [(1 - r["mmd_after"] / r["mmd_before"]) * 100
-                    for r in rows if r["mmd_before"] > 0 and np.isfinite(r["mmd_after"])]
-        eng_reds = [(1 - r["energy_after"] / r["energy_before"]) * 100
-                    for r in rows if r["energy_before"] > 0 and np.isfinite(r["energy_after"])]
-        mah_reds = [(1 - r["mahal_after"] / r["mahal_before"]) * 100
-                    for r in rows if r["mahal_before"] > 0 and np.isfinite(r["mahal_after"])]
-        print(f"{m:>6} {avg_t:>10.1f} {np.mean(mmd_reds):>10.1f} "
-              f"{np.mean(eng_reds):>12.1f} {np.mean(mah_reds):>12.1f}")
-
-    failures = [r for r in records if r["status"] != "ok"]
-    if failures:
-        print(f"\n  Failures ({len(failures)}):")
-        for r in failures:
-            print(f"    {r['method']} × dist {r['dist']}: {r['status']}")
-
-    print(f"\nPlots saved to: {pic_dir}")
-    print(f"JSON results:   {os.path.join(OUT_DIR, 'benchmark_results.json')}")
+    if args.workers < 1:
+        parser.error("--workers must be positive")
+    methods = ("sa", "coral", "art") if args.quick else METHODS
+    dists = (1, 3, 5) if args.quick else tuple(DIST_NAMES)
+    output = HERE / ("results_quick" if args.quick else "results")
+    # Publish only after every method, metric and figure has completed.
+    with TemporaryDirectory(dir=HERE, prefix=".run-") as temp:
+        staging = Path(temp)
+        (staging / "pic").mkdir()
+        jobs = [(m, d, staging / "pic") for m in methods for d in dists]
+        if args.workers == 1:
+            records = list(map(run_one, jobs))
+        else:
+            with ProcessPoolExecutor(max_workers=args.workers) as pool:
+                records = list(pool.map(run_one, jobs))
+        for dist in dists:
+            scenario = [r for r in records if r["dist"] == dist]
+            for key in ("sigma", "mmd2_before", "energy_before", "mahal_before"):
+                values = [r[key] for r in scenario]
+                if not np.allclose(values, values[0], rtol=1e-10, atol=1e-12):
+                    raise ValueError(f"Scenario {dist} has inconsistent {key}")
+        (staging / "benchmark_results.json").write_text(
+            json.dumps(records, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        (staging / "summary.md").write_text(build_tables(records, args.workers), encoding="utf-8")
+        (output / "pic").mkdir(parents=True, exist_ok=True)
+        for file in (staging / "pic").glob("*.png"):
+            os.replace(file, output / "pic" / file.name)
+        for filename in ("summary.md", "benchmark_results.json"):
+            os.replace(staging / filename, output / filename)
+    print(f"{len(records)} results written to {output}")
 
 
 if __name__ == "__main__":

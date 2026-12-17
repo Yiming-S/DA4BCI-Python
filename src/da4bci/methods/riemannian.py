@@ -42,9 +42,14 @@ def domain_adaptation_riemannian(source_data, target_data, ridge=1e-6, pinv_tol=
     # Procrustes alignment
     U_s = svd(C_source)[0]
     U_t = svd(C_target)[0]
-    R = U_s @ U_t.T
+    # A fixed sign convention keeps the rotation independent of LAPACK.
+    def orient(u):
+        anchor = u[np.argmax(np.abs(u), axis=0), np.arange(u.shape[1])]
+        return u * np.sign(anchor)
 
-    C_source_aligned = R @ C_source @ R.T
+    R = orient(U_s) @ orient(U_t).T
+
+    C_source_aligned = R.T @ C_source @ R
 
     return {
         "weighted_source_data": source_data @ R,

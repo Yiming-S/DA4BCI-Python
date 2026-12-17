@@ -28,10 +28,12 @@ class TestOT:
         n_s, n_t = 20, 15
         src = rng.randn(n_s, 5)
         tgt = rng.randn(n_t, 5) + 1
-        res = domain_adaptation_ot(src, tgt, eps=0.05, maxit=1000, tol=1e-8)
-        if res["converged"]:
-            np.testing.assert_allclose(res["ot_plan"].sum(axis=1), 1.0 / n_s, atol=1e-5)
-            np.testing.assert_allclose(res["ot_plan"].sum(axis=0), 1.0 / n_t, atol=1e-5)
+        limited = domain_adaptation_ot(src, tgt, eps=0.05, maxit=1, tol=1e-8)
+        assert not limited["converged"] and limited["residual"] > 1e-8
+        res = domain_adaptation_ot(src, tgt, maxit=1000, tol=1e-8)
+        assert res["converged"]
+        np.testing.assert_allclose(res["ot_plan"].sum(axis=1), 1.0 / n_s, atol=1e-8, rtol=0)
+        np.testing.assert_allclose(res["ot_plan"].sum(axis=0), 1.0 / n_t, atol=1e-8, rtol=0)
 
     def test_plan_non_negative(self, src_tgt_42):
         src, tgt = src_tgt_42

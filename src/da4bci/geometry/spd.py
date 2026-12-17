@@ -1,5 +1,7 @@
 """SPD geometry: matrix_power, riemannian_mean, log/exp map, LW covariance, etc."""
 
+import warnings
+
 import numpy as np
 from scipy.linalg import eigh, qr, svd
 
@@ -102,6 +104,9 @@ def matrix_power(A, power, eig_eps=1e-6, ridge_eps=1e-6, max_retry=3):
         return np.eye(n)
 
     if not np.all(np.isfinite(A)):
+        warnings.warn(
+            "matrix_power: non-finite input matrix; returning identity "
+            "(the alignment is a silent no-op).", RuntimeWarning)
         return np.eye(n)
 
     # Fast path for inverse via Cholesky
@@ -126,6 +131,9 @@ def matrix_power(A, power, eig_eps=1e-6, ridge_eps=1e-6, max_retry=3):
             ridge *= 10
 
     if vals is None:
+        warnings.warn(
+            "matrix_power: eigendecomposition failed after retries; returning "
+            "identity (the alignment is a silent no-op).", RuntimeWarning)
         return np.eye(n)
 
     vals = np.real(vals)
@@ -297,24 +305,37 @@ def compute_geodesic(source, target, d=None):
     p = source.shape[1]
 
     if d is None:
-        d_source = np.linalg.matrix_rank(source)
-        d_target = np.linalg.matrix_rank(target)
+        # Rank of the CENTERED data, to match the centered basis built below
+        # (centering drops one degree of freedom; using the uncentered rank would
+        # pull a zero-singular-value noise direction into the subspace).
+        d_source = np.linalg.matrix_rank(source - source.mean(axis=0))
+        d_target = np.linalg.matrix_rank(target - target.mean(axis=0))
         d = min(d_source, d_target)
+        # Full-rank centered data span the entire feature space in both domains.
+        if d in (0, p):
+            return 0.0
     else:
         d = int(d)
         if d < 1 or d > p:
             raise ValueError("d must be between 1 and number of columns")
 
     def orthonorm_basis(X, k):
-        X_centered = X - X.mean(axis=0)
-        Q, _ = np.linalg.qr(X_centered)
-        return Q[:, :min(k, Q.shape[1])]
+        # Feature-space principal subspace: the top-k right singular vectors of
+        # the centered data, shape (p, k). This is independent of the number of
+        # samples, so U.T @ V is well-defined even when n_s != n_t (the normal
+        # domain-adaptation case). The previous QR-in-sample-space basis was
+        # (n, k) and crashed whenever n_s != n_t.
+        Xc = X - X.mean(axis=0)
+        _, _, Vt = svd(Xc, full_matrices=False)
+        return Vt[:min(k, Vt.shape[0])].T
 
     U = orthonorm_basis(source, d)
     V = orthonorm_basis(target, d)
 
-    s = svd(U.T @ V, compute_uv=False)
-    cos_t = np.clip(s, -1, 1)
-    theta = np.arccos(cos_t)
+    # Compute sines from residuals. acos alone loses precision near zero.
+    uv = U.T @ V
+    _, cos_t, vt = svd(uv, full_matrices=False)
+    residual = (V - U @ uv) @ vt.T
+    theta = np.arctan2(np.linalg.norm(residual, axis=0), cos_t)
 
     return np.sqrt(np.sum(theta ** 2))

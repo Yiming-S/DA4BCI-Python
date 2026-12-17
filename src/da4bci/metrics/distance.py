@@ -13,16 +13,23 @@ def compute_distance_matrix(source, target, eps=1e-12):
     """
     source = np.asarray(source, dtype=float)
     target = np.asarray(target, dtype=float)
+    if source.ndim == 1:
+        source = source[:, None]
+    if target.ndim == 1:
+        target = target[:, None]
 
     cross_term = source @ target.T
     source_norms = np.sum(source ** 2, axis=1)
     target_norms = np.sum(target ** 2, axis=1)
 
     d2 = source_norms[:, None] + target_norms[None, :] - 2.0 * cross_term
-    # Clamp tiny negatives
-    d2 = np.where((d2 > -eps) & (d2 < 0), 0.0, d2)
-    d2 = np.where(d2 < -eps, np.nan, d2)
+    # A squared Euclidean distance is non-negative; any negative value here is a
+    # floating-point cancellation artifact (which grows with coordinate
+    # magnitude), so clamp to 0 rather than turning a real distance into NaN.
+    d2 = np.maximum(d2, 0.0)
 
+    if source is target or np.array_equal(source, target):
+        np.fill_diagonal(d2, 0.0)
     return np.sqrt(d2)
 
 
@@ -69,22 +76,15 @@ def _wasserstein_scipy(cost, p, q):
 
     n_s, n_t = cost.shape
     c = cost.ravel()
-    n_vars = n_s * n_t
-
-    # Row-sum constraints:  sum_j T_{ij} = p_i
-    A_row = np.zeros((n_s, n_vars))
-    for i in range(n_s):
-        A_row[i, i * n_t:(i + 1) * n_t] = 1.0
-
-    # Col-sum constraints:  sum_i T_{ij} = q_j
-    A_col = np.zeros((n_t, n_vars))
-    for j in range(n_t):
-        A_col[j, j::n_t] = 1.0
-
-    A_eq = np.vstack([A_row, A_col])
+    # Each transport variable appears in just two equality constraints.
+    # Sparse rows avoid allocating O(n_s*n_t*(n_s+n_t)) dense storage.
+    from scipy.sparse import eye, kron, vstack
+    A_eq = vstack([kron(eye(n_s), np.ones((1, n_t))),
+                   kron(np.ones((1, n_s)), eye(n_t))], format="csr")
     b_eq = np.concatenate([p, q])
-
     res = linprog(c, A_eq=A_eq, b_eq=b_eq, bounds=(0, None), method="highs")
+    if not res.success:
+        raise RuntimeError(f"Wasserstein transport failed: {res.message}")
     T = res.x.reshape(n_s, n_t)
     return T
 
@@ -155,13 +155,18 @@ def compute_mahalanobis(source, target, cov_choice="pooled",
     """
     source = np.asarray(source, dtype=float)
     target = np.asarray(target, dtype=float)
+    if source.ndim == 1:
+        source = source[:, None]
+    if target.ndim == 1:
+        target = target[:, None]
     if source.shape[1] != target.shape[1]:
         raise ValueError("source and target must have the same number of columns")
 
     mu_x = source.mean(axis=0)
     mu_y = target.mean(axis=0)
-    Sx = np.cov(source, rowvar=False, ddof=1)
-    Sy = np.cov(target, rowvar=False, ddof=1)
+    # atleast_2d so a single feature (p=1) gives a (1,1) covariance, not a 0-d scalar.
+    Sx = np.atleast_2d(np.cov(source, rowvar=False, ddof=1))
+    Sy = np.atleast_2d(np.cov(target, rowvar=False, ddof=1))
 
     nx, p = source.shape
     ny = target.shape[0]

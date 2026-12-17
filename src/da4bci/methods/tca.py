@@ -1,7 +1,9 @@
 """Transfer Component Analysis (TCA)."""
 
 import numpy as np
-from scipy.sparse.linalg import eigsh
+from scipy.sparse.linalg import ArpackNoConvergence, eigsh
+
+from da4bci.metrics.kernels import rbf_kernel
 
 
 def domain_adaptation_tca(source_data, target_data, k=10, sigma=1, mu=1):
@@ -24,52 +26,56 @@ def domain_adaptation_tca(source_data, target_data, k=10, sigma=1, mu=1):
 
     X = np.vstack([source_data, target_data])
     n_s = source_data.shape[0]
-    n_t = target_data.shape[0]
-    n = n_s + n_t
 
-    # RBF kernel
-    nrmX = np.sum(X ** 2, axis=1)
-    K = np.exp(-0.5 / sigma ** 2 * (nrmX[:, None] + nrmX[None, :] - 2.0 * X @ X.T))
-
-    # KHK where H = I - 1/n * 11^T
-    K_centered = K - K.mean(axis=1, keepdims=True)
-    KHK = K_centered @ K_centered.T
-
-    # Domain difference vector
+    if not np.isfinite(mu) or mu <= 0:
+        raise ValueError("mu must be positive")
+    K = rbf_kernel(X, X, sigma)
+    np.fill_diagonal(K, 1.0)
     a = K[:, :n_s].mean(axis=1) - K[:, n_s:].mean(axis=1)
-    cst = mu * (mu + np.sum(a ** 2))
 
-    # B = KHK
-    B = KHK
+    # For A = mu I + a a', apply sqrt(mu) A^(-1/2) in O(n^2).
+    # Transform the generalized eigenproblem by congruence, then map
+    # the eigenvectors back to the original coordinates.
+    size = a @ a
 
-    # inv(A) * B where A = mu * I + a a^T
-    # Sherman-Morrison: inv(A)*B = B/mu - (a / cst) * (a^T B)
-    invAB = B / mu - np.outer(a / cst, a @ B)
+    def whiten(v):
+        if size == 0:
+            return v
+        return v - ((1 - np.sqrt(mu / (mu + size))) / size) * np.outer(a, a @ v)
 
-    # Top-k eigenvectors of invAB
-    # Make symmetric for eigsh
-    invAB_sym = (invAB + invAB.T) / 2.0
-    try:
-        eigenvalues, W = eigsh(invAB_sym, k=k, which="LM")
-    except Exception:
-        eigenvalues, W_full = np.linalg.eigh(invAB_sym)
-        idx = np.argsort(np.abs(eigenvalues))[::-1][:k]
-        W = W_full[:, idx]
-
-    W = np.real(W)
-
-    # Rescale to have norm 1 in metric B
-    nrm = np.sum(W * (B @ W), axis=0)
-    valid = nrm > 0
-    if not np.all(valid):
-        W = W[:, valid]
-        nrm = nrm[valid]
-    W = W / np.sqrt(nrm)[np.newaxis, :]
-
+    C = whiten(K - K.mean(axis=1, keepdims=True))
+    W = whiten(_leading_vectors(C @ C.T, k))
     Z = K @ W
-
+    norms = np.linalg.norm(Z - Z.mean(axis=0), axis=0)
+    valid = norms > norms.max() * np.sqrt(np.finfo(float).eps * len(X))
+    if not np.any(valid):
+        raise ValueError("TCA requires a nonconstant kernel")
+    W = _orient_columns(W[:, valid] / norms[valid])
+    Z = K @ W
     return {
         "weighted_source_data": Z[:n_s],
         "target_data": Z[n_s:],
         "eigenvalue": W,
     }
+
+
+def _leading_vectors(matrix, k):
+    """Select the largest algebraic eigenvalues, including for indefinite MIDA."""
+    if not np.isfinite(k) or k < 1 or k != int(k):
+        raise ValueError("k must be a positive integer")
+    n = len(matrix)
+    k = min(int(k), n)
+    if n > 512 and k < n / 2:
+        try:
+            values, V = eigsh(matrix, k=k, which="LA", v0=np.sin(np.arange(1, n+1)),
+                              tol=1e-12)
+            return V[:, np.argsort(values)[::-1]]
+        except ArpackNoConvergence:
+            pass
+    return np.linalg.eigh(matrix)[1][:, -k:][:, ::-1]
+
+
+def _orient_columns(vectors):
+    """Make the largest absolute loading in each column positive."""
+    pivots = np.argmax(np.abs(vectors), axis=0)
+    return vectors * np.where(vectors[pivots, np.arange(len(pivots))] < 0, -1, 1)

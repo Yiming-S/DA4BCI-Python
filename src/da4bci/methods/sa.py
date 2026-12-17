@@ -1,8 +1,7 @@
 """Subspace Alignment (SA)."""
 
 import numpy as np
-from sklearn.decomposition import PCA
-from sklearn.preprocessing import StandardScaler
+from da4bci.methods.tca import _orient_columns
 
 
 def domain_adaptation_sa(source_data, target_data, k=10):
@@ -20,35 +19,25 @@ def domain_adaptation_sa(source_data, target_data, k=10):
     """
     source_data = np.asarray(source_data, dtype=float)
     target_data = np.asarray(target_data, dtype=float)
-    k = min(k, source_data.shape[1], target_data.shape[1])
+    if source_data.shape[1] != target_data.shape[1]:
+        raise ValueError("Source and target must have the same feature count")
+    k = min(k, source_data.shape[1], len(source_data) - 1, len(target_data) - 1)
+    if k < 1 or int(k) != k:
+        raise ValueError("SA requires positive integer k and at least two rows per domain")
 
-    # R's prcomp(X, scale.=TRUE) standardizes columns then does SVD
-    # PCA rotation = loadings (p x k), x = scores (n x k)
-    scaler_s = StandardScaler()
-    src_scaled = scaler_s.fit_transform(source_data)
-    scaler_t = StandardScaler()
-    tgt_scaled = scaler_t.fit_transform(target_data)
+    def pca(x):
+        # Sample standard deviations match R's prcomp(scale. = TRUE).
+        sd = x.std(axis=0, ddof=1)
+        scaled = (x - x.mean(axis=0)) / np.where(sd == 0, 1, sd)
+        vt = np.linalg.svd(scaled, full_matrices=False)[2]
+        basis = _orient_columns(vt[:int(k)].T)
+        return basis, scaled @ basis
 
-    # SVD-based PCA to match R's prcomp
-    # prcomp returns rotation (p x k) and x = centered_scaled_data @ rotation
-    U_s, S_s, Vt_s = np.linalg.svd(src_scaled, full_matrices=False)
-    U_t, S_t, Vt_t = np.linalg.svd(tgt_scaled, full_matrices=False)
-
-    Z_s = Vt_s[:k].T  # (p, k) loadings
-    Z_t = Vt_t[:k].T  # (p, k) loadings
-
-    # Scores
-    scores_s = src_scaled @ Z_s  # (n_s, k)
-    scores_t = tgt_scaled @ Z_t  # (n_t, k)
-
-    # Alignment matrix
-    W = Z_s.T @ Z_t  # (k, k)
-
-    # Project source into target subspace
-    weighted_source = scores_s @ W
-
+    Z_s, scores_s = pca(source_data)
+    Z_t, scores_t = pca(target_data)
+    W = Z_s.T @ Z_t
     return {
-        "weighted_source_data": weighted_source,
+        "weighted_source_data": scores_s @ W,
         "target_data": scores_t,
         "eigenvalue": W,
     }
