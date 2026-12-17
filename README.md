@@ -1,5 +1,7 @@
 # DA4BCI-Python
 
+Version 0.2.0
+
 [![Tests](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml) [![Python version](https://img.shields.io/badge/Python-3.9%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE) [![Documentation](https://img.shields.io/badge/docs-parameters-325570)](docs/parameters.md) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](validation/README.md)
 
 EEG features can shift across recording sessions or participants. **DA4BCI-Python lets you compare 10 domain adaptation methods in Python and measure how the distributions change.**
@@ -137,6 +139,6 @@ Report issues with a minimal simulated example, input dimensions and package ver
 - [Yiming Shen](https://yimings.com.cn) (maintainer) · [ORCID](https://orcid.org/0009-0004-6282-3755) · yiming.shen001@umb.edu
 - David Degras · david.degras@umb.edu
 
-Use the [software citation](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CITATION.cff) and record the exact commit used for an analysis.
+Use the [software citation](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CITATION.cff) and report the version or commit used in your analysis.
 
 [Project page](https://yimings.com.cn/portfolio/2026-python-package-da4bci/) · [Changes](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CHANGELOG.md) · [MIT license](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE)

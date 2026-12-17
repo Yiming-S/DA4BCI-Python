@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 * Pairwise distances use SciPy coordinate differences to avoid cancellation for nearly identical rows.
 * The EEG tutorial compares a source-only classifier with CORAL, SA and PT.

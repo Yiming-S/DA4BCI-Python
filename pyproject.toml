@@ -1,13 +1,14 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "da4bci"
-version = "0.1.1"
+version = "0.2.0"
 description = "Align EEG features across sessions or participants with ten domain adaptation methods and measure distribution shift."
-readme = "README.md"
+readme = "PYPI.md"
 license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 authors = [
     { name = "Yiming Shen", email = "yiming.shen001@umb.edu" },
@@ -38,6 +39,22 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/Yiming-S/DA4BCI-Python"
 Repository = "https://github.com/Yiming-S/DA4BCI-Python"
+
+Documentation = "https://github.com/Yiming-S/DA4BCI-Python/blob/main/docs/parameters.md"
+Issues = "https://github.com/Yiming-S/DA4BCI-Python/issues"
+Changelog = "https://github.com/Yiming-S/DA4BCI-Python/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/da4bci",
+    "/tests",
+    "/pyproject.toml",
+    "/PYPI.md",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/da4bci"]
