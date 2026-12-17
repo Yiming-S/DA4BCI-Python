@@ -11,7 +11,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.9"
 authors = [
-    { name = "Yiming Shen", email = "yiming.shen001@umb.edu" },
+    { name = "Yiming Shen", email = "sym0574@gmail.com" },
     { name = "David Degras", email = "david.degras@umb.edu" },
 ]
 keywords = ["EEG", "BCI", "domain-adaptation", "transfer-learning", "optimal-transport", "riemannian"]
