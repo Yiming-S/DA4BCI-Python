@@ -1,8 +1,6 @@
 # DA4BCI-Python
 
-Version 0.2.0
-
-[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343489.svg)](https://doi.org/10.5281/zenodo.25343489) [![Tests](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml) [![Python version](https://img.shields.io/badge/Python-3.9%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE) [![Documentation](https://img.shields.io/badge/docs-parameters-325570)](docs/parameters.md) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](validation/README.md)
+[![PyPI](https://img.shields.io/pypi/v/da4bci.svg)](https://pypi.org/project/da4bci/) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343489.svg)](https://doi.org/10.5281/zenodo.25343489) [![Tests](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml) [![Python version](https://img.shields.io/badge/Python-3.9%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE) [![Documentation](https://img.shields.io/badge/docs-parameters-325570)](docs/parameters.md) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](validation/README.md)
 
 EEG features can shift across recording sessions or participants. **DA4BCI-Python lets you compare 10 domain adaptation methods in Python and measure how the distributions change.**
 
@@ -14,14 +12,14 @@ The plot shows the first two features of the quick start on identical axes. The 
 
 ## Installation
 
-Use Python 3.9 or later with Git installed. The CI matrix covers Python 3.9, 3.10, 3.12 and 3.13. In your project environment, run
+With Python 3.9 or later, install the latest release from [PyPI](https://pypi.org/project/da4bci/) and check the installed version.
 
 ```bash
-python -m pip install git+https://github.com/Yiming-S/DA4BCI-Python.git
+python -m pip install da4bci
 python -c "import da4bci; print(da4bci.__version__)"
 ```
 
-NumPy, SciPy, scikit-learn and Matplotlib install with the package. For Wasserstein distance, the optional POT library accelerates the solver. SciPy provides the fallback.
+Pip installs NumPy, SciPy, scikit-learn and Matplotlib automatically. Wasserstein distance uses SciPy by default. To use the optional POT solver, run `python -m pip install "da4bci[transport]"`.
 
 ## Quick start
 
@@ -119,7 +117,9 @@ Call `domain_adaptation()` with the argument shown below. Here `p` is the input 
 
 [Compare R and Python](validation/README.md) on identical features or start from the same EDF recordings. The [synthetic benchmark](https://github.com/Yiming-S/DA4BCI-Python/tree/main/benchmark) measures changes in feature distributions. Compare decoders on held-out labels when choosing a method, especially if the methods change scale or dimension.
 
-The install command above follows the default branch. To reproduce an analysis, record the commit SHA and dependency versions. Replace `<sha>` with the full commit ID in `python -m pip install "git+https://github.com/Yiming-S/DA4BCI-Python.git@<sha>"`.
+To reproduce an analysis, record the package and dependency versions. To install [version 0.2.0](https://pypi.org/project/da4bci/0.2.0/), run `python -m pip install da4bci==0.2.0`.
+
+For a development snapshot, install Git and replace `<sha>` with the full commit ID in `python -m pip install "git+https://github.com/Yiming-S/DA4BCI-Python.git@<sha>"`.
 
 ## Development and support
 
