@@ -1,0 +1,62 @@
+name: Publish da4bci 0.2.0 to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload the verified 0.2.0 distributions to PyPI
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pypi-0.2.0
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Yiming-S/DA4BCI-Python' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 09288ba7e841d1120145ccbeb95c215dba05ce21 # v0.2.0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.9"
+      - name: Build from the archived release and check both SHA-256 hashes
+        run: |
+          python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.4 pathspec==1.1.1 pluggy==1.7.0 pyproject-hooks==1.3.3 trove-classifiers==2026.9.21.13
+          python -m build --no-isolation
+          sha256sum --check <<'HASHES'
+          eddf4b2c15f11d61024bb23489db0ec6b81931196926bc542289b8f75e1b79f6  dist/da4bci-0.2.0-py3-none-any.whl
+          9a318b922f840df8a99f1a43a793e27657d82be2e36a1beebd6d63b669e1d7a1  dist/da4bci-0.2.0.tar.gz
+          HASHES
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distributions
+          path: |
+            dist/da4bci-0.2.0-py3-none-any.whl
+            dist/da4bci-0.2.0.tar.gz
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: build
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/da4bci/0.2.0/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
