@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Cite the Python implementation and record the version used in your analysis."
+message: "Please cite the archived Python software release using the version DOI below."
 type: software
 title: "DA4BCI-Python"
 abstract: "A Python framework for domain adaptation in EEG-based brain-computer interfaces, with ten domain-adaptation methods behind a unified interface. Python port of the DA4BCI R package."
@@ -13,6 +13,12 @@ authors:
     affiliation: "University of Massachusetts Boston"
     orcid: "https://orcid.org/0000-0002-7221-584X"
 version: "0.2.0"
+date-released: "2026-12-17"
+doi: "10.5281/zenodo.25343490"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25343489"
+    description: "Zenodo concept DOI for all versions of DA4BCI-Python."
 repository-code: "https://github.com/Yiming-S/DA4BCI-Python"
 url: "https://yimings.com.cn/portfolio/2026-python-package-da4bci/"
 license: MIT
