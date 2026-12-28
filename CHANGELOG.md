@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+* CORAL now uses the symmetric square roots of Sun et al. (2016). The earlier
+  Cholesky factors matched the target covariance but also rotated the source,
+  even for identical domains, and the result depended on the column order.
+* RD pairs each source eigenvector with the nearer direction of its target
+  eigenvector. Orienting each domain separately could reflect an axis after
+  a small change in the data.
+* CORAL raises `ValueError` for missing or infinite features.
+* CORAL and RD outputs change. Recompute analyses that use either method,
+  including classification results.
+
 ## 0.2.0
 
 * Pairwise distances use SciPy coordinate differences to avoid cancellation for nearly identical rows.

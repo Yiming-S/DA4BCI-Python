@@ -11,9 +11,9 @@ metrics behave. This experiment contains no recorded EEG or decoder accuracy dat
 ## Reading the results
 
 In the [standard deviation example](dist_benchmark/results/pic/coral_dist_5.png),
-CORAL reduced the energy distance from 2.0344 to 0.0776. In the
+CORAL reduced the energy distance from 2.0344 to 0.0778. In the
 [mean shift example](dist_benchmark/results/pic/coral_dist_3.png), the same
-method increased it from 11.0882 to 11.1762. CORAL targets covariance and
+method increased it from 11.0882 to 11.1807. CORAL targets covariance and
 leaves the mean shift uncorrected in this example.
 
 Each [table](dist_benchmark/results/summary.md) reports the percentage

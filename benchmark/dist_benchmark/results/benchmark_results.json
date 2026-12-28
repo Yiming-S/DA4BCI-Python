@@ -657,15 +657,15 @@
     "sigma": 9.84587395464522,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.0732,
+    "time_ms": 3.3628,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.0005154250384840076,
-    "mmd2_after": 0.00047219653445873533,
-    "energy_before": 0.11393795604361429,
-    "energy_after": 0.11116229133818843,
+    "mmd2_after": 0.00045116167370107263,
+    "energy_before": 0.11393795604362209,
+    "energy_after": 0.10949635858186141,
     "mahal_before": 0.2570924970407658,
-    "mahal_after": 0.27659299805503723
+    "mahal_after": 0.2789904293856063
   },
   {
     "method": "rd",
@@ -675,15 +675,15 @@
     "sigma": 2.8793573382705118,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.1138,
+    "time_ms": 3.566,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.00040786958519678507,
-    "mmd2_after": 0.8835753559581467,
-    "energy_before": 0.057280135126520804,
-    "energy_after": 2.2890480858852738,
+    "mmd2_after": 0.993377022258318,
+    "energy_before": 0.057280135126524676,
+    "energy_after": 2.5337785696049937,
     "mahal_before": 0.22181174533227563,
-    "mahal_after": 16.731903585357536
+    "mahal_after": 18.82897751103363
   },
   {
     "method": "rd",
@@ -693,15 +693,15 @@
     "sigma": 67.25552786801742,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.0848,
+    "time_ms": 3.4213,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.8395647602992231,
-    "mmd2_after": 0.572070040884886,
+    "mmd2_after": 0.5051828533240015,
     "energy_before": 11.088156228843088,
-    "energy_after": 9.647250020413065,
+    "energy_after": 9.238829960757444,
     "mahal_before": 70.64366984640316,
-    "mahal_after": 56.26950381057657
+    "mahal_after": 53.28194598071171
   },
   {
     "method": "rd",
@@ -711,15 +711,15 @@
     "sigma": 9.625940839740508,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.0825,
+    "time_ms": 1.4427,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.0004102517378374859,
-    "mmd2_after": 0.45033869819616346,
+    "mmd2_after": 0.4995392563018648,
     "energy_before": 0.10474433075021233,
-    "energy_after": 2.7880087580783455,
+    "energy_after": 2.9524169633372734,
     "mahal_before": 0.21155875362057994,
-    "mahal_after": 9.64646310673199
+    "mahal_after": 10.462522370496737
   },
   {
     "method": "rd",
@@ -729,15 +729,15 @@
     "sigma": 14.420568332378318,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.1348,
+    "time_ms": 1.2409,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.12448007252724125,
-    "mmd2_after": 0.12441534729160075,
+    "mmd2_after": 0.12438321377760131,
     "energy_before": 2.0344120024703507,
-    "energy_after": 2.034030580325959,
+    "energy_after": 2.033840248300339,
     "mahal_before": 0.23869159922911273,
-    "mahal_after": 0.22514131695746342
+    "mahal_after": 0.20985974776603905
   },
   {
     "method": "rd",
@@ -747,15 +747,15 @@
     "sigma": 45.083255974360284,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.1251,
+    "time_ms": 1.2426,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.7722223340441663,
-    "mmd2_after": 1.1410156562115388,
+    "mmd2_after": 1.215967416957422,
     "energy_before": 7.892974408382609,
-    "energy_after": 9.717497814248189,
+    "energy_after": 10.11329588269636,
     "mahal_before": 19.09072736820252,
-    "mahal_after": 25.77789587766512
+    "mahal_after": 26.986580972689357
   },
   {
     "method": "rd",
@@ -765,15 +765,15 @@
     "sigma": 11.923425501061274,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.0667,
+    "time_ms": 1.098,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.003817338942962545,
-    "mmd2_after": 0.003663667182676411,
-    "energy_before": 0.2726375771993794,
-    "energy_after": 0.2673382416460221,
+    "mmd2_after": 0.0038429384589282467,
+    "energy_before": 0.27263757719938597,
+    "energy_after": 0.27386526856319227,
     "mahal_before": 0.262026388281179,
-    "mahal_after": 0.24251832131585058
+    "mahal_after": 0.2988238004445725
   },
   {
     "method": "rd",
@@ -783,15 +783,15 @@
     "sigma": 26.076809620810597,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.0642,
+    "time_ms": 1.588,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.7578943168783767,
-    "mmd2_after": 1.5121667381486972,
+    "mmd2_after": 1.3824005614839516,
     "energy_before": 5.87808706319062,
-    "energy_after": 9.113038810486348,
+    "energy_after": 8.378526749133094,
     "mahal_before": 19.376393090943168,
-    "mahal_after": 37.52285444129298
+    "mahal_after": 32.33676911709738
   },
   {
     "method": "rd",
@@ -801,15 +801,15 @@
     "sigma": 22.3260616437193,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.1167,
+    "time_ms": 1.3468,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.10059739404677703,
-    "mmd2_after": 0.10061424108919681,
+    "mmd2_after": 0.10055662231226803,
     "energy_before": 2.1761442697915747,
-    "energy_after": 2.176300162165994,
+    "energy_after": 2.17580845231513,
     "mahal_before": 0.23880413858918415,
-    "mahal_after": 0.2582654498095532
+    "mahal_after": 0.23857540754519238
   },
   {
     "method": "rd",
@@ -819,15 +819,15 @@
     "sigma": 46.94527183853371,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 1.0259,
+    "time_ms": 1.3232,
     "status": "ok",
     "control": {},
     "mmd2_before": 0.29914084134668795,
-    "mmd2_after": 0.29910387548531914,
+    "mmd2_after": 0.2991284860297685,
     "energy_before": 5.841775696419697,
-    "energy_after": 5.841341357833696,
+    "energy_after": 5.841663332037751,
     "mahal_before": 0.2644737862120156,
-    "mahal_after": 0.26286310447564815
+    "mahal_after": 0.26526114427759506
   },
   {
     "method": "coral",
@@ -837,17 +837,17 @@
     "sigma": 9.84587395464522,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.3997,
+    "time_ms": 0.6913,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.0005154250384840076,
-    "mmd2_after": 0.0004114674133308682,
-    "energy_before": 0.11393795604361429,
-    "energy_after": 0.10652307572777281,
+    "mmd2_after": 0.00042016514439402464,
+    "energy_before": 0.11393795604362209,
+    "energy_after": 0.10719938285733153,
     "mahal_before": 0.2570924970407658,
-    "mahal_after": 0.25902558617630067
+    "mahal_after": 0.26200937724062245
   },
   {
     "method": "coral",
@@ -857,17 +857,17 @@
     "sigma": 2.8793573382705118,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.3749,
+    "time_ms": 0.7402,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.00040786958519678507,
-    "mmd2_after": 0.030007006467792197,
-    "energy_before": 0.057280135126520804,
-    "energy_after": 0.3806908935635729,
+    "mmd2_after": 0.014021972535699145,
+    "energy_before": 0.057280135126524676,
+    "energy_after": 0.26153319139005393,
     "mahal_before": 0.22181174533227563,
-    "mahal_after": 2.3199200019261776
+    "mahal_after": 1.540890859151669
   },
   {
     "method": "coral",
@@ -877,17 +877,17 @@
     "sigma": 67.25552786801742,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.4435,
+    "time_ms": 0.7653,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.8395647602992231,
-    "mmd2_after": 0.8574599002040193,
+    "mmd2_after": 0.8583611299004652,
     "energy_before": 11.088156228843088,
-    "energy_after": 11.176238248646516,
+    "energy_after": 11.180736213973319,
     "mahal_before": 70.64366984640316,
-    "mahal_after": 71.11918675343344
+    "mahal_after": 71.22933439069305
   },
   {
     "method": "coral",
@@ -897,17 +897,17 @@
     "sigma": 9.625940839740508,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.4226,
+    "time_ms": 0.6716,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.0004102517378374859,
-    "mmd2_after": 0.006988571722863268,
+    "mmd2_after": 0.004386805327278642,
     "energy_before": 0.10474433075021233,
-    "energy_after": 0.3433827098490109,
+    "energy_after": 0.2749600242766893,
     "mahal_before": 0.21155875362057994,
-    "mahal_after": 1.0841370143976994
+    "mahal_after": 0.8619731312659126
   },
   {
     "method": "coral",
@@ -917,17 +917,17 @@
     "sigma": 14.420568332378318,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.4808,
+    "time_ms": 0.7343,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.12448007252724125,
-    "mmd2_after": 8.096107444210965e-05,
+    "mmd2_after": 8.157002258357693e-05,
     "energy_before": 2.0344120024703507,
-    "energy_after": 0.07761481769721873,
+    "energy_after": 0.07781849649021005,
     "mahal_before": 0.23869159922911273,
-    "mahal_after": 0.28111296268319125
+    "mahal_after": 0.28253880200421183
   },
   {
     "method": "coral",
@@ -937,17 +937,17 @@
     "sigma": 45.083255974360284,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.3612,
+    "time_ms": 0.7417,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.7722223340441663,
-    "mmd2_after": 0.3377774220751313,
+    "mmd2_after": 0.32064163872338436,
     "energy_before": 7.892974408382609,
-    "energy_after": 5.112464372579107,
+    "energy_after": 4.9853596390709,
     "mahal_before": 19.09072736820252,
-    "mahal_after": 10.0049235787716
+    "mahal_after": 9.744176015895137
   },
   {
     "method": "coral",
@@ -957,17 +957,17 @@
     "sigma": 11.923425501061274,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.4392,
+    "time_ms": 0.6373,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.003817338942962545,
-    "mmd2_after": 0.0003853906440409727,
-    "energy_before": 0.2726375771993794,
-    "energy_after": 0.11523010986770003,
+    "mmd2_after": 0.00039175926384804605,
+    "energy_before": 0.27263757719938597,
+    "energy_after": 0.11577761163601483,
     "mahal_before": 0.262026388281179,
-    "mahal_after": 0.2683006147069589
+    "mahal_after": 0.2697572347826362
   },
   {
     "method": "coral",
@@ -977,17 +977,17 @@
     "sigma": 26.076809620810597,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.4682,
+    "time_ms": 0.7162,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.7578943168783767,
-    "mmd2_after": 0.7567498489318595,
+    "mmd2_after": 0.7436186283174478,
     "energy_before": 5.87808706319062,
-    "energy_after": 5.875000111782251,
+    "energy_after": 5.824529185892664,
     "mahal_before": 19.376393090943168,
-    "mahal_after": 19.634795481163756
+    "mahal_after": 19.405299606126594
   },
   {
     "method": "coral",
@@ -997,17 +997,17 @@
     "sigma": 22.3260616437193,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.4703,
+    "time_ms": 0.7155,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.10059739404677703,
-    "mmd2_after": 0.0005112518090755191,
+    "mmd2_after": 0.0005212131265350806,
     "energy_before": 2.1761442697915747,
-    "energy_after": 0.18072512707428345,
+    "energy_after": 0.18191641500421518,
     "mahal_before": 0.23880413858918415,
-    "mahal_after": 0.24230143730291648
+    "mahal_after": 0.24464806553878116
   },
   {
     "method": "coral",
@@ -1017,17 +1017,17 @@
     "sigma": 46.94527183853371,
     "input_dim": 50,
     "output_dim": 50,
-    "time_ms": 0.4455,
+    "time_ms": 0.7698,
     "status": "ok",
     "control": {
       "lambda": 1e-05
     },
     "mmd2_before": 0.29914084134668795,
-    "mmd2_after": 0.19915223145995006,
+    "mmd2_after": 0.1991522314599633,
     "energy_before": 5.841775696419697,
-    "energy_after": 36.188497174593046,
+    "energy_after": 36.171988525460094,
     "mahal_before": 0.2644737862120156,
-    "mahal_after": 0.28925023525146115
+    "mahal_after": 0.28880532233181505
   },
   {
     "method": "gfk",
