@@ -56,7 +56,7 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
 
     if method == "tca":
         k = control.get("k", 10)
-        sigma = control.get("sigma", 1)
+        sigma = control.get("sigma")
         mu = control.get("mu", 1)
         return domain_adaptation_tca(source_data, target_data, k=k, sigma=sigma, mu=mu)
 
@@ -66,7 +66,7 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
 
     elif method == "mida":
         k = control.get("k", 10)
-        sigma = control.get("sigma", 1)
+        sigma = control.get("sigma")
         mu = control.get("mu", 0.1)
         maximize = control.get("max", True)
         return domain_adaptation_mida(source_data, target_data,
@@ -106,8 +106,8 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
             source_data=source_data,
             source_labels=control["source_labels"],
             target_data=target_data,
-            stage1=control.get("stage1", {"method": "tca", "control": {"k": None, "sigma": 1}}),
-            stage2=control.get("stage2", {"method": "sa", "control": {"k": 10}}),
+            stage1=control.get("stage1"),
+            stage2=control.get("stage2"),
             l_iter=control.get("l_iter", 10),
             lambda_ridge=control.get("lambda_ridge", 1e-2),
             eta_kernel=control.get("eta_kernel", 0.1),

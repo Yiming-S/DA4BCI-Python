@@ -69,3 +69,22 @@ class TestM3D:
         assert np.all(np.isfinite(res["weighted_source_data"]))
         assert np.all(np.isfinite(res["target_data"]))
         assert res["weighted_source_data"].shape[0] == 50
+
+    def test_stage2_keeps_every_stage1_component(self):
+        rng = np.random.default_rng(6)
+        src, tgt = rng.normal(size=(60, 20)), rng.normal(size=(50, 20)) + 1
+        labels = np.arange(60) % 2
+
+        def run(**stage2):
+            res = domain_adaptation_m3d(
+                src, labels, tgt, l_iter=2,
+                stage1={"method": "tca", "control": {"k": 12}}, **stage2)
+            return np.vstack((res["weighted_source_data"], res["target_data"]))
+
+        default = run()
+        for control in ({}, {"k": None}, {"k": 12}):
+            np.testing.assert_array_equal(run(stage2={"method": "sa", "control": control}), default)
+        np.testing.assert_array_equal(run(stage2={"method": "sa"}), default)
+        # A requested k still limits the second stage.
+        limited = run(stage2={"method": "sa", "control": {"k": 10}})
+        assert np.max(np.abs(limited - default)) > 1e-3

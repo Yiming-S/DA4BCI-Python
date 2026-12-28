@@ -3,10 +3,10 @@
 import numpy as np
 from scipy.sparse.linalg import ArpackNoConvergence, eigsh
 
-from da4bci.metrics.kernels import rbf_kernel
+from da4bci.metrics.kernels import _bandwidth, rbf_kernel
 
 
-def domain_adaptation_tca(source_data, target_data, k=10, sigma=1, mu=1):
+def domain_adaptation_tca(source_data, target_data, k=10, sigma=None, mu=1):
     """TCA: project source/target onto shared latent space to reduce MMD.
 
     Parameters
@@ -14,7 +14,8 @@ def domain_adaptation_tca(source_data, target_data, k=10, sigma=1, mu=1):
     source_data : ndarray (n_s, p)
     target_data : ndarray (n_t, p)
     k : int, number of latent components.
-    sigma : float, RBF bandwidth.
+    sigma : float or None, RBF bandwidth. By default use
+        ``sigma_med(source_data, target_data)``.
     mu : float, regularization.
 
     Returns
@@ -29,7 +30,7 @@ def domain_adaptation_tca(source_data, target_data, k=10, sigma=1, mu=1):
 
     if not np.isfinite(mu) or mu <= 0:
         raise ValueError("mu must be positive")
-    K = rbf_kernel(X, X, sigma)
+    K = rbf_kernel(X, X, _bandwidth(source_data, target_data, sigma))
     np.fill_diagonal(K, 1.0)
     a = K[:, :n_s].mean(axis=1) - K[:, n_s:].mean(axis=1)
 

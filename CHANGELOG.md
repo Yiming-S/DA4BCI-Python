@@ -9,8 +9,18 @@
   eigenvector. Orienting each domain separately could reflect an axis after
   a small change in the data.
 * CORAL raises `ValueError` for missing or infinite features.
-* CORAL and RD outputs change. Recompute analyses that use either method,
-  including classification results.
+* TCA, MIDA and the first stage of M3D now default to the median input
+  distance, `sigma_med(source, target)`, instead of `sigma=1`. With many or
+  widely spread features, a bandwidth of 1 leaves each trial similar only to
+  itself, so the components lose the class information. Pass `sigma=1` to
+  reproduce earlier results.
+* The second stage of M3D now keeps as many components as the first unless you
+  set its `k`. The earlier default of 10 could discard the class information
+  when the first stage kept more than 10.
+* TCA and MIDA raise `ValueError` when the data give no usable default
+  bandwidth, for example when most trials are identical.
+* CORAL and RD outputs change, as do TCA, MIDA and M3D outputs that used these
+  defaults. Recompute analyses that use them, including classification results.
 
 ## 0.2.0
 

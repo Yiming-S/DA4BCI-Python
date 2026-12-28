@@ -21,7 +21,9 @@ def domain_adaptation_m3d(source_data, source_labels, target_data,
     source_labels : array-like (n_s,)
     target_data : ndarray (n_t, p)
     stage1 : dict with 'method' and 'control', or None.
+        None uses TCA with automatic dimension and bandwidth.
     stage2 : dict with 'method' and 'control', or None.
+        None uses SA. When 'control' has no k, stage 2 uses the k of stage 1.
     l_iter : int
     lambda_ridge : float
     eta_kernel : float
@@ -47,9 +49,9 @@ def domain_adaptation_m3d(source_data, source_labels, target_data,
         )
 
     if stage1 is None:
-        stage1 = {"method": "tca", "control": {"k": None, "sigma": 1}}
+        stage1 = {"method": "tca", "control": {}}
     if stage2 is None:
-        stage2 = {"method": "sa", "control": {"k": 10}}
+        stage2 = {"method": "sa", "control": {}}
     # Work on copies so auto-dimensioning never writes back into the caller's
     # stage dicts (which would freeze the first dataset's k across a reuse loop).
     stage1 = copy.deepcopy(stage1)
@@ -81,6 +83,9 @@ def domain_adaptation_m3d(source_data, source_labels, target_data,
     # In R, accessing a NULL key in a list simply returns NULL, so this
     # always fires when dim_subspace was never set.  Replicate that logic:
     stage2_ctrl = stage2.get("control", {})
+    # TCA components have equal variance, so SA would drop arbitrary ones.
+    if stage2_ctrl.get("k") is None:
+        stage2_ctrl["k"] = stage1["control"]["k"]
     if stage2_ctrl.get("dim_subspace") is None:
         stage2_ctrl["dim_subspace"] = min(stage1["control"]["k"], max_dim)
     if "control" not in stage2:

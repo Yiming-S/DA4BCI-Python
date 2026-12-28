@@ -95,3 +95,14 @@ def sigma_med(X, Y, m=400, seed=0):
         d_med = np.finfo(float).eps
 
     return d_med
+
+
+def _bandwidth(source, target, sigma):
+    """Return sigma, or the median input distance when sigma is None."""
+    if sigma is not None:
+        return sigma
+    sigma = sigma_med(source, target)
+    # sigma_med returns NaN for too few rows and eps for a zero median.
+    if not sigma > np.finfo(float).eps:
+        raise ValueError("The median distance gives no usable bandwidth; pass sigma.")
+    return sigma

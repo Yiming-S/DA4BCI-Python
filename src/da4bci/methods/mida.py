@@ -1,11 +1,11 @@
 """Maximum/Minimum Independence Domain Adaptation (MIDA)."""
 
 import numpy as np
-from da4bci.metrics.kernels import rbf_kernel
+from da4bci.metrics.kernels import _bandwidth, rbf_kernel
 from da4bci.methods.tca import _leading_vectors, _orient_columns
 
 
-def domain_adaptation_mida(source_data, target_data, k=10, sigma=1, mu=0.1,
+def domain_adaptation_mida(source_data, target_data, k=10, sigma=None, mu=0.1,
                            maximize=True):
     """MIDA: HSIC-based domain adaptation.
 
@@ -14,7 +14,9 @@ def domain_adaptation_mida(source_data, target_data, k=10, sigma=1, mu=0.1,
     source_data : ndarray (n_s, p)
     target_data : ndarray (n_t, p)
     k : int, components to keep.
-    sigma : float, RBF bandwidth.
+    sigma : float or None, RBF bandwidth. By default use
+        ``sigma_med(source_data, target_data)``. The kernel also sees a 0/1
+        domain column, so rescale features that are much smaller than 1.
     mu : float, regularization.
     maximize : bool, maximize (True) or minimize (False) domain dependence.
         Corresponds to R's ``max`` parameter. Set False for the independence
@@ -34,7 +36,8 @@ def domain_adaptation_mida(source_data, target_data, k=10, sigma=1, mu=0.1,
         raise ValueError("mu must be positive")
     domain = np.r_[np.zeros(n_s), np.ones(n_t)]
     augmented = np.column_stack((np.vstack((source_data, target_data)), domain))
-    K = rbf_kernel(augmented, augmented, sigma)
+    K = rbf_kernel(augmented, augmented,
+                   _bandwidth(source_data, target_data, sigma))
     np.fill_diagonal(K, 1.0)
     # KH K and KH Kd H K, with Kd given by equality of the two domains.
     # The centered binary domain indicators are negatives of each other.
