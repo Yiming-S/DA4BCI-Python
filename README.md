@@ -10,7 +10,7 @@ EEG features can shift across recording sessions or participants. **DA4BCI-Pytho
 
 [Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](examples/eeg/README.md) · [Methods](#methods) · [Python parameters](docs/parameters.md) · [Benchmarks](benchmark/README.md) · [R version](https://github.com/Yiming-S/DA4BCI) · [Citation](#authors-and-citation)
 
-![CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000876.](docs/cover.svg)
+![CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058.](docs/cover.svg)
 
 The plot shows the first two features of the quick start on identical axes. The ellipses show one standard deviation along the principal axes. The covariance gap uses all three features.
 
@@ -50,7 +50,7 @@ print(f"Before {gap(source, target):.6f}  After {gap(Xs, Xt):.6f}")
 ```
 
 ```text
-Before 6.111107  After 0.000876
+Before 6.111107  After 0.000058
 ```
 
 The gap is the Frobenius norm of the difference between the sample covariances. **Always pair the two matrices returned by the same call.** CORAL keeps the target unchanged. SA and several other methods transform it.
@@ -68,10 +68,10 @@ for stage, a, b in [("Before", source, target), ("After", Xs, Xt)]:
 
 | Metric | Before | After CORAL |
 | --- | ---: | ---: |
-| MMD | 0.207036 | 0.173156 |
-| Energy distance | 0.665737 | 0.693489 |
+| MMD | 0.207036 | 0.015587 |
+| Energy distance | 0.665737 | 0.263359 |
 
-Here MMD decreases while energy distance increases. Neither metric measures classification accuracy. The summary also supports `MMD2`, `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. `compute_mmd()` returns MMD squared. `evaluate_shift()` reports MMD with bandwidth 1 and Wasserstein distance.
+Both distances decrease here. Neither metric measures classification accuracy. The summary also supports `MMD2`, `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. `compute_mmd()` returns MMD squared. `evaluate_shift()` reports MMD with bandwidth 1 and Wasserstein distance.
 
 ### Switch methods
 

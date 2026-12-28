@@ -42,12 +42,11 @@ def domain_adaptation_riemannian(source_data, target_data, ridge=1e-6, pinv_tol=
     # Procrustes alignment
     U_s = svd(C_source)[0]
     U_t = svd(C_target)[0]
-    # A fixed sign convention keeps the rotation independent of LAPACK.
-    def orient(u):
-        anchor = u[np.argmax(np.abs(u), axis=0), np.arange(u.shape[1])]
-        return u * np.sign(anchor)
-
-    R = orient(U_s) @ orient(U_t).T
+    # Eigenvectors have arbitrary signs. Pair each source axis with the nearer
+    # direction of its target axis. Orienting the domains separately can
+    # reflect an axis after a small change in the data.
+    signs = np.where(np.sum(U_s * U_t, axis=0) < 0, -1.0, 1.0)
+    R = (U_s * signs) @ U_t.T
 
     C_source_aligned = R.T @ C_source @ R
 

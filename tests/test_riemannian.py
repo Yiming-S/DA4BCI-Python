@@ -61,3 +61,44 @@ class TestRD:
         res = domain_adaptation_riemannian(src, tgt)
         assert np.all(np.isfinite(res["weighted_source_data"]))
         assert np.isfinite(res["riemannian_distance"])
+
+    def test_small_change_gives_small_rotation(self):
+        """Near-tied loadings must not reflect an axis between the domains."""
+        rng = np.random.default_rng(0)
+        z = rng.normal(size=(200, 2))
+        z -= z.mean(axis=0)
+        z = z @ np.linalg.inv(np.linalg.cholesky(np.cov(z.T)).T) * [3.0, 1.0]
+
+        def turn(degrees):
+            a = np.deg2rad(degrees)
+            return np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]])
+
+        # The leading axes sit on either side of the -45 degree diagonal,
+        # so the entry with the largest magnitude differs between domains.
+        res = domain_adaptation_riemannian(z @ turn(-44), z @ turn(-46))
+        np.testing.assert_allclose(res["rotation_matrix"], turn(-2), atol=1e-10)
+
+    def test_signs_pair_axes_without_reflecting_them(self):
+        rng = np.random.default_rng(1)
+        for _ in range(20):
+            src = rng.normal(size=(60, 5)) @ rng.normal(size=(5, 5))
+            tgt = rng.normal(size=(60, 5)) @ rng.normal(size=(5, 5))
+            res = domain_adaptation_riemannian(src, tgt)
+            R = res["rotation_matrix"]
+            axes = np.linalg.eigh(np.cov(src.T))[1]
+            # Each source axis and its image under R form an acute angle.
+            assert np.sum(axes * (R.T @ axes), axis=0).min() > -1e-10
+            # R still carries the source eigenvectors to those of the target.
+            target_axes = np.linalg.eigh(np.cov(tgt.T))[1]
+            np.testing.assert_allclose(np.abs(target_axes.T @ R.T @ axes),
+                                       np.eye(5), atol=1e-7)
+
+    def test_column_order_does_not_change_the_alignment(self):
+        rng = np.random.default_rng(2)
+        src = rng.normal(size=(60, 5)) @ rng.normal(size=(5, 5))
+        tgt = rng.normal(size=(50, 5)) @ rng.normal(size=(5, 5))
+        order = np.array([3, 0, 4, 1, 2])
+        aligned = domain_adaptation_riemannian(src, tgt)["weighted_source_data"]
+        reordered = domain_adaptation_riemannian(src[:, order], tgt[:, order])
+        np.testing.assert_allclose(reordered["weighted_source_data"],
+                                   aligned[:, order], atol=1e-8)
