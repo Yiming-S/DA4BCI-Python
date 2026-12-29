@@ -1,0 +1,4 @@
+# The manuscript is separate from the package: it stays out of release archives.
+/benchmark/real_eeg/paper export-ignore
+/benchmark/real_eeg/tables.py export-ignore
+/.gitattributes export-ignore

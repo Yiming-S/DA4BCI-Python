@@ -90,14 +90,13 @@ for scoring.
 
 ## Results
 
-`results/` holds every table behind the paper. `participants.csv.gz` has the
+`results/` holds all result tables. `participants.csv.gz` has the
 balanced accuracy and, for the main experiment, the AUC of each participant and
-condition. `gain_*.csv` are pooled contrasts with confidence intervals. The paper is
-`paper/main.tex`; `tables.py` writes its tables and every number quoted in the text.
+condition. `gain_*.csv` are pooled contrasts with confidence intervals.
 
-## Methods added after the paper
+## Methods added later
 
-LSC and online recentering were added to the package later. The paper does not cover them. Both were
+LSC and online recentering were added to the package later. The main comparison does not cover them. Both were
 designed on BNCI2014_001, BNCI2014_004 and Zhou2016. The other six datasets were used to test a plan written in
 the scripts beforehand. The values below come from a second run without the participants with copied recordings, and are
 pooled differences in balanced accuracy, in percentage points.
@@ -127,8 +126,7 @@ python timing.py TABLES/timing.csv             # on an idle machine
 python lsc.py run DATA LSC && python lsc.py table LSC TABLES/lsc.csv
 python online.py run DATA ONLINE && python online.py table ONLINE TABLES/online.csv
 python analyze.py RESULTS TABLES
-python figures.py TABLES paper/figures
-python tables.py TABLES DATA results/environment.json paper
+python figures.py TABLES FIGURES
 ```
 
 `run.py` takes a problem (`session`, `subject`, `split`), an experiment (`main`,
