@@ -39,7 +39,8 @@ alignment) and `ra` (Riemannian recentering).
 
 ## Methods
 
-All ten methods run with package defaults. `mida_inv` is MIDA with `max=False`.
+All ten methods run with the package defaults at commit `b5bdb40`. MIDA runs in both
+modes: `mida` is `max=True`, the default at that commit, and `mida_inv` is `max=False`.
 References are `none`, `center` (domain means removed), `zscore` (domain means and
 standard deviations removed) and `within` (five-fold cross-validation inside the
 target session, which needs target labels). Target labels are otherwise used only
@@ -98,6 +99,7 @@ python tables.py TABLES DATA results/environment.json paper
 1521 such tasks.
 
 The published tables were computed with the package at commit `b5bdb40`. Since then,
-M3D limits the components of its first stage when a domain has 30 or fewer trials.
+MIDA defaults to `max=False`; `run.py` sets the mode explicitly. M3D also limits the
+components of its first stage when a domain has 30 or fewer trials.
 With the current package, M3D therefore gives other results than `gain_batch.csv` for
 tangent space features in target blocks of 10 and 20 trials.

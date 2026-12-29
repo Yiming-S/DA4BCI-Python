@@ -132,8 +132,8 @@ already been removed.
 \subsection{Adaptation methods}
 
 Table~\ref{tab:methods} lists the methods in \pkg. All were run with the package defaults, without tuning, because
-labels for tuning are not available in this setting. Maximum independence domain adaptation (MIDA) has two modes in the package. The
-default rewards dependence on the domain, and \texttt{max=False} penalizes it, which is the objective of the original
+labels for tuning are not available in this setting. Maximum independence domain adaptation (MIDA) has two modes in the package. In the
+tested version, the default \texttt{max=True} rewards dependence on the domain, and \texttt{max=False} penalizes it, which is the objective of the original
 paper~\cite{yan2018}. We ran both, which gives eleven package configurations. TCA, MIDA and the first stage of M3D use
 the median distance between trials as the kernel bandwidth.
 
@@ -209,8 +209,8 @@ six to eight \pp.
 
 Figure~\ref{fig:gain} and Table~\ref{tab:gain} show how much each method recovered. Across sessions, four methods gave a significant gain with
 CSP features: ART, PT, SA and OT, all by about three \pp. With tangent space features only PT
-(\val{gain.session.raw.ts.pt}) and ART (\val{gain.session.raw.ts.art}) did. CORAL, TCA, GFK, M3D and the default mode of
-MIDA gave no significant gain with either feature type. MIDA with \texttt{max=False} did better than the default with tangent space features
+(\val{gain.session.raw.ts.pt}) and ART (\val{gain.session.raw.ts.art}) did. CORAL, TCA, GFK, M3D and MIDA with
+\texttt{max=True} gave no significant gain with either feature type. With tangent space features, MIDA did better with \texttt{max=False}
 (\val{gain.session.raw.ts.midainv} against \val{gain.session.raw.ts.mida}). RD had the largest losses.
 
 Across participants the pattern was similar and the uncertainty larger. PT, ART and SA gained about three \pp{} with CSP
@@ -218,7 +218,7 @@ features, and PT and ART gained \val{gain.subject.raw.ts.pt} and \val{gain.subje
 None of these gains was significant after Holm correction. Eight datasets contributed here instead of nine, and the gains varied more between datasets.
 
 The gains were not shared by everyone. Across sessions with tangent space features, PT lowered the accuracy of
-\val{gain.session.raw.ts.pt.harmed}\% of participants, and the default mode of MIDA that of \val{gain.session.raw.ts.mida.harmed}\%.
+\val{gain.session.raw.ts.pt.harmed}\% of participants, and MIDA with \texttt{max=True} that of \val{gain.session.raw.ts.mida.harmed}\%.
 
 \begin{figure}[tb]
 \centering\includegraphics[width=\linewidth]{gain.pdf}
@@ -237,7 +237,7 @@ Subtracting the mean of each domain, one line of code, raised accuracy by \val{g
 \val{gain.subject.raw.ts.center} across participants. These gains equal those of the best adaptation methods. Compared
 directly with centering, no package method applied to the raw features was significantly better in any problem. The differences for ART across sessions were
 \val{center.session.raw.csp.art} and \val{center.session.raw.ts.art}. Several methods were
-significantly worse, among them CORAL, TCA, GFK and the default MIDA, which all leave the mean difference in place, and OT with tangent space features
+significantly worse, among them CORAL, TCA, GFK and MIDA with \texttt{max=True}, which all leave the mean difference in place, and OT with tangent space features
 (\val{center.session.raw.ts.ot}).
 
 The other input conditions tell nearly the same story (Figure~\ref{fig:conditions}). After centering, Euclidean alignment or
@@ -386,15 +386,15 @@ alignment.
 \item If a feature-level method is wanted, PT is a safe choice. ART was equally accurate but slower. Across participants, GFK on centered tangent space
 features is worth testing.
 \item Do not use RD, or SA, OT and M3D with high-dimensional features, without checking them on data from the same setup. Use MIDA with
-\texttt{max=False}.
+\texttt{max=False}, which is now the default.
 \item Do not select a method by the distance between the adapted domains alone.
 \item Expect less from any of these steps when the classes in the target are unbalanced.
 \end{itemize}
 For studies of new methods, three additions cost little: a centering baseline, AUC next to accuracy, and a control in which source and target
 come from the same session. Without them, a correction of the threshold can be mistaken for better alignment of the classes.
 
-The benchmark also points to improvements in the package. The default of MIDA should be the mode of the original paper. The
-first stage of M3D needed a limit on its component count for small targets, which we have added. The documentation should state that the geodesic distance is
+The benchmark has led to two changes in the package since the tested version. MIDA now uses the objective of the original paper by default, and the
+first stage of M3D limits its component count for small targets. The documentation should state that the geodesic distance is
 zero when trials outnumber features, that GFK has no effect when its dimension reaches the number of features, and that GFK needs centered input.
 
 \subsection{Limitations}
