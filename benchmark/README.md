@@ -13,8 +13,9 @@ metrics behave. This experiment contains no recorded EEG or decoder accuracy dat
 In the [standard deviation example](dist_benchmark/results/pic/coral_dist_5.png),
 CORAL reduced the energy distance from 2.0344 to 0.0778. In the
 [mean shift example](dist_benchmark/results/pic/coral_dist_3.png), the same
-method increased it from 11.0882 to 11.1807. CORAL targets covariance and
-leaves the mean shift uncorrected in this example.
+method increased it from 11.0882 to 11.1807. The benchmark runs CORAL without
+centering, so it targets covariance and leaves the mean shift uncorrected. The
+package default also matches the target mean.
 
 Each [table](dist_benchmark/results/summary.md) reports the percentage
 reduction from the common baseline for each scenario. Small baselines can
@@ -73,7 +74,7 @@ records the bandwidth, control arguments and output dimension of each run.
 | SA | 10 components |
 | MIDA | 10 components, `mu = 0.1`, `max = False` to penalize domain dependence |
 | RD | Package defaults |
-| CORAL | `lambda = 1e-5` |
+| CORAL | `lambda = 1e-5`, `center = False` |
 | GFK | Subspace dimension 10 |
 | ART | Package defaults |
 | PT | Package defaults |

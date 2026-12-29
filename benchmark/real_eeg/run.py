@@ -110,6 +110,8 @@ def adapt(method, a, b, y, size=None):
         control["source_labels"] = y
     if method.startswith("mida"):
         control["max"] = method == "mida"  # the package default at the benchmarked commit
+    if method == "coral":
+        control["center"] = False  # the package default at the benchmarked commit
     if size:
         control["dim_subspace" if method == "gfk" else "k"] = size
     out = domain_adaptation(a, b, method.split("_")[0], control)

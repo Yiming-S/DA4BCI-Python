@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+* CORAL now maps the centered source and adds the target mean, as PT and ART do.
+  Before, the covariance map also multiplied the source mean, which could move
+  the domains further apart. In the EEG tutorial the distance between the means
+  of S001R04 and S001R08 grew from 0.51 to 10.2. Pass `center=False` to
+  reproduce earlier results.
+* EEG in volts, the unit that MNE returns, now gives the same results as
+  microvolts in CORAL, ART, `riemannian_mean()`, `matrix_power()`,
+  `euclidean_alignment()`, the Riemannian distance of RD and the Mahalanobis
+  distance. The same holds for PAD with power in squared volts. Fixed
+  tolerances and ridges near 1e-6 swamped such small variances. They now scale
+  with the mean variance when it is below 1, and results for larger variances
+  are unchanged. Pass `lambda=1e-5` to CORAL to use the earlier fixed value.
+  MIDA still needs rescaled features.
+* Page-Hinkley no longer reports the level of a stationary stream as a change.
+  The mean started at 0, so a constant stream of 10 raised an alarm after six
+  observations. It is now the plain average of the first `1 / (1 - alpha)`
+  observations and then forgets old ones as before.
+* The development version of the R package has the same changes. The comparison
+  scripts in `validation/` need it.
+
 ## 0.3.0
 
 * CORAL now uses the symmetric square roots of Sun et al. (2016). The earlier

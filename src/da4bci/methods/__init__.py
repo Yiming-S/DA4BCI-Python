@@ -81,8 +81,9 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
     elif method == "coral":
         if "lambda" in control and "lam" in control:
             raise ValueError("Pass only one of 'lambda' or its alias 'lam'.")
-        lam = control.get("lambda", control.get("lam", 1e-5))
-        return domain_adaptation_coral(source_data, target_data, lam=lam)
+        lam = control.get("lambda", control.get("lam"))
+        return domain_adaptation_coral(source_data, target_data, lam=lam,
+                                       center=control.get("center", True))
 
     elif method == "gfk":
         dim_sub = control.get("dim_subspace", 10)

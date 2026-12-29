@@ -5,6 +5,7 @@ import pytest
 from scipy.linalg import sqrtm
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
+from da4bci import domain_adaptation
 from da4bci.methods.coral import domain_adaptation_coral
 
 
@@ -88,9 +89,25 @@ class TestCORAL:
             c = np.cov(z, rowvar=False) + lam * np.eye(4)
             return c + lam * np.diag(np.diag(c))
 
+        root = np.linalg.inv(sqrtm(regularized(x))) @ sqrtm(regularized(y))
         aligned = domain_adaptation_coral(x, y, lam=lam)["weighted_source_data"]
-        expected = x @ np.linalg.inv(sqrtm(regularized(x))) @ sqrtm(regularized(y))
-        np.testing.assert_allclose(aligned, expected, atol=1e-9)
+        np.testing.assert_allclose(aligned, (x - x.mean(0)) @ root + y.mean(0), atol=1e-9)
+        # Without centering this is the map of versions up to 0.3.0.
+        aligned = domain_adaptation_coral(x, y, lam=lam, center=False)["weighted_source_data"]
+        np.testing.assert_allclose(aligned, x @ root, atol=1e-9)
+
+    def test_matches_the_target_mean(self):
+        """Mapping uncentered features multiplies their mean by the covariance
+        map, which can move the domains further apart."""
+        rng = np.random.default_rng(5)
+        x = rng.normal(size=(60, 6)) @ rng.normal(size=(6, 6)) + 5
+        y = rng.normal(size=(50, 6)) @ rng.normal(size=(6, 6)) + 5
+        gap = np.linalg.norm(x.mean(0) - y.mean(0))
+        aligned = domain_adaptation(x, y, "coral")["weighted_source_data"]
+        np.testing.assert_allclose(aligned.mean(0), y.mean(0), atol=1e-10)
+        raw = domain_adaptation(x, y, "coral", {"center": False})["weighted_source_data"]
+        assert np.linalg.norm(raw.mean(0) - y.mean(0)) > gap
+        np.testing.assert_allclose(np.cov(raw.T), np.cov(aligned.T), atol=1e-8)
 
     def test_no_shift_keeps_class_information(self):
         accuracy = {"none": [], "coral": []}
