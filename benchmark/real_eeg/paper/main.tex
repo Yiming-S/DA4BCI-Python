@@ -25,24 +25,19 @@
 \maketitle
 
 \begin{abstract}
-\texttt{DA4BCI-Python} (\pkg) is an open-source Python package for unsupervised domain adaptation in brain--computer
-interfaces (BCIs). It unifies ten feature-level adaptation methods (subspace, kernel, covariance-transport,
-optimal-transport, and pseudo-label algorithms), seven label-free domain distances, and functions for Euclidean
-alignment, label-shift centering, and online recentering. Using \pkg{} with default settings, we benchmarked all ten
-feature-level methods on nine public motor imagery EEG datasets (\Nparticipants{} participants after excluding
-\Nexcluded{} with duplicate recordings caught by the benchmark's screening script). Each method ran across sessions,
-across participants, and in a within-session no-shift control using common spatial pattern (CSP) and Riemannian
-tangent-space features. Across sessions, parallel transport (PT) and Riemannian transport (ART) raised balanced accuracy
-by about 3 percentage points (\pp; e.g., \val{gain.session.raw.csp.art}~\pp, 95\% confidence interval, for ART on CSP
-features), matching simple domain-mean subtraction (\val{gain.session.raw.csp.center}~\pp). Cross-participant gains were
-similar in size but not significant after multiple-testing correction. Once features were centered or spatial
-covariances were aligned, no feature-level method added a significant gain. Nor did any method significantly raise the
-area under the ROC curve (AUC), showing that the accuracy gains came mainly from shifting the decision threshold. When
-no shift was present, several subspace and rotation methods lost accuracy (up to \val{gain.split.raw.ts.rd}~\pp{} for
-principal-axis rotation on tangent-space features), and selecting methods by smallest adapted domain distance did not
-beat centering. We recommend domain centering, covariance alignment, or PT as defaults. The benchmark scripts in the
-package repository supply the baselines, stress tests, and duplicate-recording checks for evaluating new BCI transfer
-methods.
+Decoders for brain--computer interfaces often lose accuracy in a new session or with a new person. Domain adaptation can
+correct for this shift without new labels, but its methods are scattered across separate codebases and are hard to
+compare. We present \texttt{DA4BCI-Python}, an open-source Python package that brings together ten of these methods,
+measures of domain shift, and tools for online recentering. We used it to compare the ten methods on nine public motor
+imagery EEG datasets. After we excluded \Nexcluded{} participants affected by duplicate recordings, \Nparticipants{}
+remained. Across sessions, the best methods raised balanced accuracy by about 3 percentage points. Simply subtracting
+the mean feature vector of each session did about as well, and no method was significantly better. No method
+significantly improved the area under the ROC curve, so the gains seem to come from a better decision threshold and not
+from better separation of the classes. Across participants, the gains were similar in size but not significant after
+correction for multiple testing. When there was no shift to correct, several methods lowered accuracy, by up to 8
+percentage points. Choosing the method that left the smallest distance between domains did not beat mean subtraction. We
+recommend mean subtraction, covariance alignment, or parallel transport as a starting point, and mean subtraction as the
+baseline for any new method.
 \end{abstract}
 
 \noindent\textbf{Keywords:} brain--computer interface, domain adaptation, EEG, motor imagery, benchmark,
