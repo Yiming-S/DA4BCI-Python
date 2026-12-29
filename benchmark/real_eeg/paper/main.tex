@@ -26,10 +26,10 @@
 \begin{abstract}
 \texttt{DA4BCI-Python} (\pkg) is an open-source Python package for unsupervised domain adaptation in brain--computer
 interfaces (BCIs). It unifies ten feature-level adaptation methods (subspace, kernel, covariance-transport,
-optimal-transport, and pseudo-label algorithms), seven label-free domain distances, normalization baselines, and
-functions for label-shift and online recentering. Using \pkg{} with default settings, we benchmarked all ten
+optimal-transport, and pseudo-label algorithms), seven label-free domain distances, and functions for Euclidean
+alignment, label-shift centering, and online recentering. Using \pkg{} with default settings, we benchmarked all ten
 feature-level methods on nine public motor imagery EEG datasets (\Nparticipants{} participants after excluding
-\Nexcluded{} with duplicate recordings caught by the package's screening script). Each method ran across sessions,
+\Nexcluded{} with duplicate recordings caught by the benchmark's screening script). Each method ran across sessions,
 across participants, and in a within-session no-shift control using common spatial pattern (CSP) and Riemannian
 tangent-space features. Across sessions, parallel transport (PT) and Riemannian transport (ART) raised balanced accuracy
 by about 3 percentage points (\pp; e.g., \val{gain.session.raw.csp.art}~\pp, 95\% confidence interval, for ART on CSP
@@ -39,8 +39,9 @@ covariances were aligned, no feature-level method added a significant gain. Nor 
 area under the ROC curve (AUC), showing that the accuracy gains came mainly from shifting the decision threshold. When
 no shift was present, several subspace and rotation methods lost accuracy (up to \val{gain.split.raw.ts.rd}~\pp{} for
 principal-axis rotation on tangent-space features), and selecting methods by smallest adapted domain distance did not
-beat centering. \texttt{DA4BCI-Python} provides fast, reliable defaults (domain centering, covariance alignment, and PT)
-together with built-in baselines, stress tests, and duplicate-recording checks for evaluating BCI transfer methods.
+beat centering. We recommend domain centering, covariance alignment, or PT as defaults. The benchmark scripts in the
+package repository supply the baselines, stress tests, and duplicate-recording checks for evaluating new BCI transfer
+methods.
 \end{abstract}
 
 \noindent\textbf{Keywords:} brain--computer interface, domain adaptation, EEG, motor imagery, benchmark,
@@ -74,10 +75,10 @@ methods under a single protocol across both sessions and participants while sepa
 from simple domain-mean subtraction.
 
 Here we present \texttt{DA4BCI-Python} (\pkg)~\cite{da4bcipy} and use it to benchmark feature-level adaptation across
-nine public motor imagery datasets (\Nparticipants{} analyzed participants). The package puts ten feature-level
-adaptation methods, seven label-free domain distances, centering and scaling baselines, and online recentering tools
-behind one Python interface, accompanied by a reproducible benchmark suite (\texttt{benchmark/real\_eeg}) with automated
-duplicate-recording screening. We use \pkg{} to answer four questions:
+nine public motor imagery datasets (\Nparticipants{} analyzed participants). The package offers ten feature-level
+adaptation methods, seven label-free domain distances, and online recentering tools in one Python library. Its
+repository also holds a reproducible benchmark suite (\texttt{benchmark/real\_eeg}) with centering and scaling baselines
+and automated duplicate-recording screening. We use \pkg{} to answer four questions:
 \begin{enumerate}
 \item Which feature-level methods improve cross-session and cross-participant decoding over no adaptation?
 \item Do any methods add accuracy beyond subtracting each domain's mean or pre-aligning spatial covariances?
@@ -90,10 +91,11 @@ classes are imbalanced?
 
 \subsection{The \texttt{DA4BCI-Python} package}\label{sec:software}
 
-\texttt{DA4BCI-Python} (\pkg) provides a unified, \texttt{scikit-learn}-compatible interface for feature-level domain
-adaptation and shift diagnostics in EEG decoding. Users pass source features $X_s$ (with labels $y_s$ where supported)
-and unlabeled target features $X_t$ through a consistent fit-and-transform workflow that plugs directly into spatial
-filtering and Riemannian pipelines. The package is organized around three components:
+\texttt{DA4BCI-Python} (\pkg) provides one function-based interface for feature-level domain adaptation and shift
+diagnostics in EEG decoding. Users pass source features $X_s$, unlabeled target features $X_t$, and a method name to
+\texttt{domain\_adaptation()}, with source labels $y_s$ as an option where a method supports them. The function returns
+the adapted features of both domains as arrays, which can be passed to any classifier, for example from
+\texttt{scikit-learn}. The package and its repository have three components:
 
 \begin{enumerate}
 \item \textbf{Feature-level domain adaptation (Table~\ref{tab:methods}).} \pkg{} implements ten unsupervised feature
@@ -101,16 +103,17 @@ adapters across four families:
 \begin{itemize}
 \item \emph{Linear subspace and covariance mappings:} SA standardizes each domain and aligns leading principal
 components~\cite{fernando2013}; CORAL maps source to target covariance via symmetric matrix square roots~\cite{sun2016};
-GFK integrates a projection kernel along the Grassmannian geodesic between principal subspaces~\cite{gong2012}; and RD
-rotates source principal axes to target axes with cross-domain sign matching~\cite{zanini2018}.
+GFK integrates a projection kernel along the Grassmannian geodesic between principal subspaces~\cite{gong2012}; and
+Riemannian distance alignment (RD) rotates source principal axes to target axes with cross-domain sign
+matching~\cite{zanini2018}.
 \item \emph{Kernel subspace projections:} TCA finds kernel components with small mean discrepancy~\cite{pan2011}, and
 MIDA scores kernel components by their Hilbert--Schmidt independence criterion (HSIC) dependence on the
 domain~\cite{yan2018}. Both set the default kernel bandwidth to the median pairwise trial distance. In the tested
 commit, MIDA offers \texttt{max=False} (penalizing domain dependence as in~\cite{yan2018}) and \texttt{max=True}
 (rewarding it); testing both gives eleven package configurations.
-\item \emph{SPD covariance transport:} PT~\cite{yair2019} and ART~\cite{zanini2018} estimate feature covariances with
-analytic Ledoit--Wolf shrinkage, transport the source covariance to the target covariance on the SPD manifold, and match
-domain means.
+\item \emph{SPD covariance transport:} PT~\cite{yair2019} and aligned Riemannian transport (ART)~\cite{zanini2018}
+estimate feature covariances with analytic Ledoit--Wolf shrinkage, transport the source covariance to the target
+covariance on the SPD manifold, and match domain means.
 \item \emph{Optimal transport and pseudo-label refinement:} OT applies Sinkhorn entropic optimal transport with
 automatic regularization and barycentric mapping~\cite{courty2017}, and M3D chains TCA, SA, and iterative pseudo-label
 refinement using source labels~\cite{luo2024}.
@@ -122,10 +125,11 @@ bandwidth)~\cite{gretton2012}, squared MMD, energy distance~\cite{szekely2013}, 
 $\mathcal{A}$-distance (PAD)~\cite{bendavid2010}, Mahalanobis distance between domain means, and principal-subspace
 geodesic distance.
 
-\item \textbf{Baselines, online utilities, and benchmark tools.} Version~0.3.0 also provides domain centering, domain
-z-scoring, label-shift centering, and online recentering for blockwise or streaming BCIs (the last two are outside the
-offline benchmark below). The companion \texttt{benchmark/real\_eeg} folder supplies reproducible evaluation scripts,
-stress tests, and a covariance-based scanner for duplicate recordings.
+\item \textbf{Recentering utilities and benchmark tools.} Version~0.3.0 also provides Euclidean alignment, label-shift
+centering, and online recentering for blockwise or streaming BCIs (the last two are outside the offline benchmark
+below). The \texttt{benchmark/real\_eeg} folder of the repository is not part of the installed package. It supplies the
+centering and z-scoring baselines, the evaluation scripts and stress tests, and a covariance-based scanner for duplicate
+recordings.
 \end{enumerate}
 
 \input{table_methods.tex}
@@ -135,9 +139,10 @@ All analyses used Python \PythonVersion{}, \texttt{DA4BCI-Python} (commit \textt
 \texttt{b5bdb40} includes post-0.2.0 fixes (symmetric square roots in CORAL, axis-sign matching in RD, and data-driven
 defaults for kernel bandwidths and M3D components) and matches version~0.3.0 apart from two default updates described in
 Section~\ref{sec:recommendations}. Re-running all 154 tasks of the three smallest datasets on a second computer with
-different library versions gave identical accuracies in 99.4\% of cases (mean absolute difference 0.01~\pp); differences
-occurred mainly in RD, up to 11~\pp{} on a single target. Claude Code (Anthropic) was used to assist with benchmark
-scripts, data runs, figures, and initial drafting; the author verified all code, results, references, and final text.
+different library versions gave identical accuracies in 99.4\% of cases (mean absolute difference 0.01 percentage
+points, \pp); differences occurred mainly in RD, up to 11~\pp{} on a single target. Claude Code (Anthropic) was used to
+write the benchmark scripts, run the analyses, prepare the figures, and draft and edit the text; the author verified all
+code, results, references, and final text.
 
 \subsection{Datasets and preprocessing}
 
@@ -167,10 +172,11 @@ order and made up more than half of all close pairs, which separates copied sign
 similarity. Once trial covariances are computed, the check runs across all nine datasets in under a minute.
 
 Seven datasets had no duplicates. In Ma2022, nine session pairs share identical EEG signals (Table~\ref{tab:copies} in
-the appendix): seven span different participant IDs, and two assign different class labels to about half of the
-identical trials (confirmed in both version~1, used here, and version~3 of the release). In Stieger2021, session~1 of
-participant~33 repeats the same runs twice. Because the published files do not indicate which participant or label
-sequence is genuine, all \Nexcluded{} affected participants were excluded as both sources and targets.
+the appendix); the files are the same in version~1, used here, and version~3 of the release. Seven of the nine pairs
+span different participant IDs. In two pairs, one within and one across participant IDs, about half of the identical
+trials carry different class labels. In Stieger2021, session~1 of participant~33 repeats the same runs twice. Because
+the published files do not indicate which participant or label sequence is genuine, all \Nexcluded{} affected
+participants were excluded as both sources and targets.
 
 \subsection{Transfer settings, features, and input conditions}
 
@@ -187,9 +193,10 @@ Because both halves come from one distribution, any accuracy loss measures the c
 \end{description}
 
 We tested two standard BCI feature sets fitted on source trials only and standardized by the source mean and standard
-deviation: (1) log-variance of six CSP components~\cite{blankertz2008} (three for three-channel BNCI2014\_004), and (2)
-Riemannian tangent-space vectors projected at the source Riemannian mean~\cite{barachant2012}. To separate what a method
-achieves alone from what it adds after first-order shift removal, each method ran under four input conditions:
+deviation: (1) log-variance of six common spatial pattern (CSP) components~\cite{blankertz2008} (three for three-channel
+BNCI2014\_004), and (2) Riemannian tangent-space vectors projected at the source Riemannian mean~\cite{barachant2012}.
+To separate what a method achieves alone from what it adds after first-order shift removal, each method ran under four
+input conditions:
 \begin{description}
 \item[Raw.] Source-standardized features with no prior alignment.
 \item[Centered.] Features after subtracting each domain's mean vector.
@@ -222,22 +229,22 @@ matched against 50:50 subsamples of equal size.
 
 \subsection{Statistical analysis}
 
-Balanced accuracy was the primary outcome, paired with ROC AUC to separate threshold shifts from class separation.
-Scores were first averaged across target sessions within each participant, making the participant the statistical unit.
-For each contrast, dataset-level mean paired differences and variances were pooled via restricted maximum likelihood
-(REML) random-effects meta-analysis with Hartung--Knapp 95\% confidence intervals~\cite{inthout2014}. $P$~values for the
-eleven package configurations were Holm-adjusted within each combination of transfer setting, input condition, and
-feature type; 95\% confidence intervals are reported unadjusted.
+Balanced accuracy was the primary outcome, paired with the area under the receiver operating characteristic curve (ROC
+AUC) to separate threshold shifts from class separation. Scores were first averaged across target sessions within each
+participant, making the participant the statistical unit. For each contrast, dataset-level mean paired differences and
+variances were pooled via restricted maximum likelihood (REML) random-effects meta-analysis with Hartung--Knapp 95\%
+confidence intervals~\cite{inthout2014}. $P$~values for the eleven package configurations were Holm-adjusted within each
+combination of transfer setting, input condition, and feature type; 95\% confidence intervals are reported unadjusted.
 
 The datasets, transfer settings, package methods, primary outcome, and baseline contrasts were documented before the
 full run, after single-participant pilot and timing checks on Zhou2016 and Stieger2021 (both retained) prompted adding
 the centered condition and no-shift control. Direct contrasts of covariance alignments and distance selection against
-centering, follow-up checks on M3D and GFK, and duplicate exclusions were added afterward; full-sample sensitivity
-results appear in Section~\ref{sec:sensitivity}.
+centering, follow-up checks on M3D and GFK, and duplicate exclusions were added after the results of the first full run
+had been seen; results with all participants appear in Section~\ref{sec:sensitivity}.
 
 \section{Results}
 
-All adaptation fits converged to finite outputs. Entropic OT hit its 1,000-iteration cap before reaching tolerance in
+All adaptation fits completed with finite outputs. Entropic OT hit its 1,000-iteration cap before reaching tolerance in
 \val{ot.session.csp}\% of cross-session CSP tasks and \val{ot.session.ts}\% of tangent-space tasks, and those solutions
 were kept.
 
@@ -267,8 +274,9 @@ correction. Gains also varied across individuals: in cross-session tangent-space
 \centering\includegraphics[width=\linewidth]{gain.pdf}
 \caption{Pooled change in balanced accuracy (\pp) relative to no adaptation on raw features, with 95\% confidence
 intervals. The top two rows are simple normalization baselines rather than package adaptation methods. Filled markers
-indicate Holm-corrected $P<0.05$ among the eleven package configurations. Left panel: within-session split control with
-no distribution shift.}
+indicate Holm-corrected $P<0.05$ among the eleven package configurations. For the two baselines, they indicate
+uncorrected $P<0.05$, so filled baseline markers do not show an advantage over open package markers. Left panel:
+within-session split control with no distribution shift.}
 \label{fig:gain}
 \end{figure}
 
@@ -276,14 +284,16 @@ no distribution shift.}
 
 \subsection{Comparison with domain centering and covariance alignment}
 
-Subtracting each domain's mean feature vector (a built-in one-line baseline in \pkg) raised balanced accuracy by
+Subtracting each domain's mean feature vector (one line of code) raised balanced accuracy by
 \val{gain.session.raw.csp.center}~\pp{} (CSP) and \val{gain.session.raw.ts.center}~\pp{} (tangent space) across
 sessions, and by \val{gain.subject.raw.csp.center} and \val{gain.subject.raw.ts.center}~\pp{} across participants.
-Compared directly against centering on raw features, no package method was significantly better in any setting (e.g.,
-ART minus centering across sessions: \val{center.session.raw.csp.art}~\pp{} on CSP and
-\val{center.session.raw.ts.art}~\pp{} on tangent space). Methods that leave domain-mean differences in place (CORAL,
-TCA, GFK, and MIDA with \texttt{max=True}), along with OT on tangent-space features
-(\val{center.session.raw.ts.ot}~\pp), scored significantly below centering.
+Compared directly against centering on raw features, no package method was significantly better in any setting
+(Table~\ref{tab:center} in the appendix; e.g., ART minus centering across sessions:
+\val{center.session.raw.csp.art}~\pp{} on CSP and
+\val{center.session.raw.ts.art}~\pp{} on tangent space). Across sessions, methods that leave domain-mean differences in
+place (CORAL, TCA, GFK, and MIDA with \texttt{max=True}), along with OT on tangent-space features
+(\val{center.session.raw.ts.ot}~\pp), scored significantly below centering. Across participants, only MIDA
+(\texttt{max=True}) on CSP features did.
 
 Pre-centering features or pre-aligning spatial covariances gave the same result (Figure~\ref{fig:conditions}): once
 first-order shift was removed via centering, EA, or RA, no feature-level method added a significant gain in any
@@ -298,9 +308,10 @@ Sensor-level covariance alignment alone matched or slightly outperformed feature
 \val{align.subject.csp.ra} and \val{align.subject.ts.ra}~\pp{} across participants; standalone EA gained
 \val{align.subject.csp.ea} and \val{align.subject.ts.ea}~\pp{} across participants. Compared directly with feature
 centering, RA added \val{aligncenter.subject.ts.ra}~\pp{} on cross-participant tangent-space features and
-\val{aligncenter.subject.csp.ra}~\pp{} on CSP, while EA differed little from centering across participants
-(\val{aligncenter.subject.csp.ea} and \val{aligncenter.subject.ts.ea}~\pp) or sessions
-(\val{aligncenter.session.csp.ea} and \val{aligncenter.session.ts.ea}~\pp).
+\val{aligncenter.subject.csp.ra}~\pp{} on CSP. EA was about 1~\pp{} above centering across participants
+(\val{aligncenter.subject.csp.ea}~\pp{} on CSP and \val{aligncenter.subject.ts.ea}~\pp{} on tangent space), but both
+intervals reach zero, and it differed little from centering across sessions (\val{aligncenter.session.csp.ea} and
+\val{aligncenter.session.ts.ea}~\pp).
 
 \begin{figure}[!tb]
 \centering\includegraphics[width=\linewidth]{conditions.pdf}
@@ -421,54 +432,55 @@ Testing ten feature-level adaptation methods side by side in \texttt{DA4BCI-Pyth
 imagery EEG: the algorithms that improve cross-session linear decoding are those that align domain means, and their
 roughly 3~\pp{} gain matches simple mean subtraction. Transporting feature covariances in PT and ART is safe even
 without shift or on 10-trial blocks, but adds no further gain beyond centering, whereas methods that leave mean
-differences untouched fail to help on raw features. Flat ROC AUC profiles confirm that these feature-level gains come
+differences untouched fail to help on raw features. Flat ROC AUC profiles indicate that these feature-level gains come
 mainly from adjusting the classifier's decision threshold rather than improving class separation. The one borderline
 case, GFK on centered cross-participant tangent-space features, did not survive multiplicity correction after duplicate
 removal and offers weak evidence across many comparisons.
 
 This result does not mean that between-session EEG shift is only a shift of the mean. Even after centering,
 cross-session tangent-space accuracy (\val{acc.session.raw.ts.center}\%) stayed about 4~\pp{} below within-session
-cross-validation (\val{acc.session.raw.ts.within}\%). Part of that gap reflects supervised fitting to session-specific
-noise and user learning, while the rest reflects class-conditional changes that unlabeled marginal feature distributions
-do not reveal to linear unsupervised adapters. Aligning multi-channel spatial covariances before feature extraction, as
-RA does, recovered an extra 1~\pp{} across participants on tangent-space features, where changes in electrode placement
-and impedance act directly on channel signals.
+cross-validation (\val{acc.session.raw.ts.within}\%). Part of that gap may reflect the advantage of training on the same
+session with target labels. The rest may reflect class-conditional changes that unlabeled marginal feature distributions
+do not reveal to unsupervised adapters. Aligning multi-channel spatial covariances before feature extraction, as RA
+does, recovered an extra 1~\pp{} across participants on tangent-space features. One possible reason is that changes in
+electrode placement and impedance act directly on channel signals.
 
 \subsection{Relation to prior benchmarks}
 
 Adapting a classifier's bias term was proposed for online BCIs two decades ago~\cite{shenoy2006}, and recentering is the
-first step of Riemannian Procrustes analysis~\cite{rodrigues2019}; our results show that this step accounts for almost
-all of the unsupervised gain. In SKADA-Bench~\cite{lalou2025}, linear optimal transport (which matches means and
-covariances much like PT and ART) ranked near the top on EEG, matching our findings, whereas CORAL performed well there
-under hyperparameter tuning, multiclass tasks, and other classifiers on a single nine-participant dataset. Larger
-transductive gains (7--13~\pp) reported for EEG emotion recognition~\cite{lan2019} likely stem from differences in
-task, feature nonstationarity, and uncentered baselines. Likewise, while EA gives large gains for deep
-networks~\cite{junqueira2024}, aligning sensor covariances ahead of linear classifiers matched or beat every
-feature-level transform tested here.
+first step of Riemannian Procrustes analysis~\cite{rodrigues2019}; our results indicate that this step accounts for most
+of the unsupervised gain. In SKADA-Bench~\cite{lalou2025}, linear optimal transport (which matches means and covariances
+much like PT and ART) ranked near the top on EEG, matching our findings, whereas CORAL performed well there under
+hyperparameter tuning, multiclass tasks, and other classifiers on a single nine-participant dataset. Larger transductive
+gains (7--13~\pp) reported for EEG emotion recognition~\cite{lan2019} may stem from differences in the task, the
+features, or the baseline. Likewise, while EA gives large gains for deep networks~\cite{junqueira2024}, aligning sensor
+covariances ahead of linear classifiers was on average at least as accurate as every feature-level transform tested
+here.
 
 \subsection{Practical guidance and \texttt{DA4BCI-Python} workflow}\label{sec:recommendations}
 
 For practitioners using \texttt{DA4BCI-Python} (or custom pipelines) to decode motor imagery with linear classifiers:
 \begin{itemize}
 \item \textbf{Default to domain centering or sensor-covariance alignment.} Subtracting each domain's feature mean or
-applying EA/RA captures the reliable 3~\pp{} gain; for cross-participant tangent-space decoding, RA adds about 1~\pp{}
+applying EA/RA captures the roughly 3~\pp{} gain; for cross-participant tangent-space decoding, RA adds about 1~\pp{}
 over feature centering.
 \item \textbf{Choose PT when second-order feature transport is desired.} PT matches ART's accuracy on full sessions and
 10-trial blocks while running nearly $20\times$ faster at high feature dimensions.
 \item \textbf{Check high-dimensional subspace and transport methods on no-shift splits.} Avoid RD, validate SA, OT, and
 M3D at the target feature dimension before use, and run MIDA with \texttt{max=False}.
 \item \textbf{Do not pick methods by unsupervised domain distance alone, and watch for class skew.} Minimum-distance
-selection does not beat centering, and strong class imbalance reduces the gain of all mean-matching methods (for which
-\pkg{} v0.3.0 includes dedicated label-shift centering and online recentering functions).
+selection does not beat centering, and strong class imbalance reduces the gain of all mean-matching methods. Label-shift
+centering in \pkg{} v0.3.0 is meant for this case, but it can help only when the classes are well separated, and this
+paper does not evaluate it.
 \end{itemize}
 
-For researchers evaluating new BCI transfer methods, \pkg's \texttt{benchmark/real\_eeg} suite supports four simple
-checks that prevent common evaluation errors: (1) a domain-centering baseline, (2) ROC AUC alongside accuracy to
-separate threshold adjustment from class alignment, (3) a within-session no-shift control to detect over-adaptation
-losses, and (4) covariance-based screening for duplicate public recordings. Findings from this benchmark also directly
-informed \pkg{} v0.3.0, which sets \texttt{max=False} as the MIDA default, caps M3D's stage-1 components below the
-target trial count, and documents GFK's centering requirement, full-rank scaling behavior, and the rank degeneracy of
-subspace geodesic distance.
+For researchers evaluating new BCI transfer methods, the \texttt{benchmark/real\_eeg} scripts in the package repository
+support four simple checks that prevent common evaluation errors: (1) a domain-centering baseline, (2) ROC AUC alongside
+accuracy to separate threshold adjustment from class alignment, (3) a within-session no-shift control to detect
+over-adaptation losses, and (4) covariance-based screening for duplicate public recordings. Findings from this benchmark
+also directly informed \pkg{} v0.3.0, which sets \texttt{max=False} as the MIDA default, caps M3D's stage-1 components
+below the target trial count, and documents GFK's centering requirement, full-rank scaling behavior, and the rank
+degeneracy of subspace geodesic distance.
 
 \subsection{Limitations}
 
@@ -485,12 +497,12 @@ and all null and negative results are reported in full.
 
 \section{Conclusion}
 
-\texttt{DA4BCI-Python} brings ten feature-level adaptation methods, seven label-free domain distances, normalization and
-online recentering tools, and reproducible diagnostic checks into one open-source package. Across nine motor imagery
-datasets (\Nparticipants{} participants), the best feature-level methods improved balanced accuracy by about 3~\pp,
-matching simple domain centering, and added no significant gain after centering or spatial covariance alignment.
-Packaging these algorithms together with simple baselines, no-shift controls, and duplicate-recording checks makes it
-straightforward to apply reliable defaults and test new BCI transfer methods fairly.
+\texttt{DA4BCI-Python} brings ten feature-level adaptation methods, seven label-free domain distances, and recentering
+tools into one open-source package, with a reproducible benchmark suite in the same repository. Across nine motor
+imagery datasets (\Nparticipants{} participants), the best feature-level methods improved balanced accuracy by about
+3~\pp, matching simple domain centering, and added no significant gain after centering or spatial covariance alignment.
+Keeping these algorithms next to simple baselines, no-shift controls, and duplicate-recording checks makes it
+straightforward to choose safe defaults and test new BCI transfer methods fairly.
 
 \section*{Data and code availability}
 
@@ -501,7 +513,7 @@ Zhou2016, \doi{10.6084/m9.figshare.2061654}; Zhou2020, \doi{10.21227/f1c7-7x89};
 \doi{10.25452/figshare.plus.22671172}; and Stieger2021, \doi{10.6084/m9.figshare.13123148.v1}. \texttt{DA4BCI-Python}
 is available at \url{https://github.com/Yiming-S/DA4BCI-Python} and archived on Zenodo at
 \doi{10.5281/zenodo.25343489}. All benchmark scripts, protocol documentation, participant-level scores, and table
-generators are in \texttt{benchmark/real\_eeg}.
+generators are in the repository folder \texttt{benchmark/real\_eeg}.
 
 \section*{Ethics}
 
@@ -515,9 +527,14 @@ The author is a developer of \texttt{DA4BCI-Python}.
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 
+\clearpage
 \appendix
 \section{Duplicate recordings in public releases}
 
 \input{table_copies.tex}
+
+\section{Direct comparison with domain centering}
+
+\input{table_center.tex}
 
 \end{document}

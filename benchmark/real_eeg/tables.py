@@ -31,7 +31,7 @@ def signed(value, digits=1):
 
 
 def interval(row, digits=1):
-    low, high = (f"{100 * v:.{digits}f}".replace("-", "$-$") for v in (row["low"], row["high"]))
+    low, high = (signed(v, digits).replace("$+$", "") for v in (row["low"], row["high"]))
     return f"{signed(row['mean'], digits)} [{low}, {high}]"
 
 
@@ -53,10 +53,9 @@ def dataset_table(data, out):
         lines.append(f"{tex(name)}~\\cite{{{cite}}} & {task} & {len(files)} & {span} & "
                      f"{int(np.median(trials))} & {' or '.join(map(str, sorted(channels, reverse=True)))}\\\\")
     body = "\n".join(lines)
-    (out / "table_datasets.tex").write_text(f"""\\begin{{table}}[tb]
+    (out / "table_datasets.tex").write_text(f"""\\begin{{table}}[!tb]
 \\centering\\small
-\\caption{{Datasets. Participants with duplicate recordings (Section~\\ref{{sec:copies}}) are already excluded. Trials: median
-number per session. Channels: number used in the analysis.}}
+\\caption{{Public motor imagery datasets included in the benchmark after excluding participants affected by duplicate recordings (Section~\\ref{{sec:copies}}). Trials report the median count per session; Channels list the electrodes retained for analysis.}}
 \\label{{tab:data}}
 \\begin{{tabular}}{{@{{}}llrrrr@{{}}}}
 \\toprule
@@ -76,16 +75,15 @@ def copies_table(copies, out):
     for name, part in copies.groupby("dataset", sort=False):
         for row in part.itertuples():
             first, second = f"{row.subject}/{row.session}", f"{row.copy_subject}/{row.copy_session}"
-            where = f"trials {row.offset} positions later" if first == second else second
+            where = f"{second} ({row.offset} trials later)" if first == second else second
             lines.append(f"{name} & {first} & {where} & {row.trials} & {row.labels_differ}\\\\")
     (out / "table_copies.tex").write_text(r"""\begin{table}[htb]
 \centering\small
-\caption{Duplicate recordings, given as participant/session in the numbering of each release. Trials: number of matching
-trials among those used here. Labels differ: number of these trials whose two labels differ.}
+\caption{Duplicate recordings detected in public releases, indexed as participant/session using each dataset's numbering. Trials count the matched analyzed trials, and Labels differ count matched trials carrying different class labels.}
 \label{tab:copies}
 \begin{tabular}{@{}lllrr@{}}
 \toprule
-Dataset & Recording & Same EEG as & Trials & Labels differ\\
+Dataset & Recording & Duplicate of & Trials & Labels differ\\
 \midrule
 """ + "\n".join(lines) + r"""
 \bottomrule
@@ -114,12 +112,10 @@ def gain_table(gain, accuracy, out):
         lines.append(" & ".join(cells) + r"\\")
         if method in ("none", "zscore"):
             lines.append(r"\midrule")
-    (out / "table_gain.tex").write_text(r"""\begin{table}[tb]
+    (out / "table_gain.tex").write_text(r"""\begin{table}[!tb]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
-\caption{Balanced accuracy (\%, mean of the dataset means) and pooled gain over no adaptation in percentage points
-with its 95\% confidence interval, for raw inputs. An asterisk marks package configurations with a Holm-corrected
-$P<0.05$.}
+\caption{Balanced accuracy (\%, unweighted mean across datasets) and pooled gain over no adaptation (pp, with 95\% confidence intervals) on raw features. Asterisks mark package configurations with Holm-corrected $P<0.05$.}
 \label{tab:gain}
 \begin{tabular}{@{}lrlrlrlrl@{}}
 \toprule
@@ -135,25 +131,24 @@ Method & Acc. & Gain & Acc. & Gain & Acc. & Gain & Acc. & Gain\\
 """)
 
 
-def auc_table(gain, out):
-    """Gain in the area under the ROC curve, which ignores the decision threshold."""
+def contrast_table(contrast, methods, path, caption, label, place="!tb"):
+    """Pooled differences with raw inputs, one row per method."""
     lines = []
-    for method in ORDER:
+    for method in methods:
         cells = [re.sub(r"\((max=\w+)\)", r"(\\texttt{\1})", NAMES[method])]
         for setting in ("session", "subject"):
             for feature in FEATURES:
-                row = gain[(gain.setting == setting) & (gain.alignment == "raw") & (gain.feature == feature)
-                           & (gain.method == method)].iloc[0]
+                row = contrast[(contrast.setting == setting) & (contrast.alignment == "raw")
+                               & (contrast.feature == feature) & (contrast.method == method)].iloc[0]
                 cells.append(interval(row) + ("$^{*}$" if row.p_holm < 0.05 else ""))
         lines.append(" & ".join(cells) + r"\\")
         if method == "zscore":
             lines.append(r"\midrule")
-    (out / "table_auc.tex").write_text(r"""\begin{table}[tb]
+    path.write_text(rf"""\begin{{table}}[{place}]
 \centering\small
-\caption{Pooled change in the area under the ROC curve ($\times 100$) relative to no adaptation, with its 95\% confidence
-interval, for raw inputs. An asterisk marks package configurations with a Holm-corrected $P<0.05$.}
-\label{tab:auc}
-\begin{tabular}{@{}lrrrr@{}}
+\caption{{{caption}}}
+\label{{{label}}}
+""" + r"""\begin{tabular}{@{}lrrrr@{}}
 \toprule
 & \multicolumn{2}{c}{Cross-session} & \multicolumn{2}{c}{Cross-participant}\\
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
@@ -182,7 +177,7 @@ def per_dataset_table(levels, out):
             lines.append(" & ".join([tex(name)] + [f"{100 * t[a, m]:.1f}" for a, m, _ in columns]) + r"\\")
         if setting == "session":
             lines.append(r"\midrule")
-    (out / "table_by_dataset.tex").write_text(r"""\begin{table}[tb]
+    (out / "table_by_dataset.tex").write_text(r"""\begin{table}[!tb]
 \centering\small
 \setlength{\tabcolsep}{4.5pt}
 \caption{Balanced accuracy (\%) by dataset with tangent space features. EA and RA are covariance alignments without a
@@ -254,7 +249,13 @@ def main():
     numbers.update(PythonVersion=versions["python"], SklearnVersion=versions["scikit-learn"],
                    PyriemannVersion=versions["pyriemann"])
     gain_table(read("gain_over_none"), read("accuracy"), out)
-    auc_table(read("gain_auc"), out)
+    stars = r"Asterisks mark package configurations with Holm-corrected $P<0.05$."
+    contrast_table(read("gain_auc"), ORDER, out / "table_auc.tex",
+                   r"Pooled change in ROC AUC ($\times 100$, with 95\% confidence intervals) relative to no adaptation on raw "
+                   r"features. " + stars, "tab:auc")
+    contrast_table(read("gain_over_center"), ORDER[1:], out / "table_center.tex",
+                   r"Pooled difference in balanced accuracy between each method and domain centering (pp, with 95\% confidence "
+                   r"intervals) on raw features. Negative values mean lower accuracy than centering. " + stars, "tab:center", "htb")
     per_dataset_table(read("accuracy_by_dataset"), out)
     text = "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in numbers.items())
     text += "".join(f"\\expandafter\\def\\csname v:{k}\\endcsname{{{v}}}\n" for k, v in quoted(read).items())
