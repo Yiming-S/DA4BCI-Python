@@ -142,7 +142,7 @@ Call `domain_adaptation()` with the argument shown below. Here `p` is the input 
 
 [Compare R and Python](validation/README.md) on identical features or start from the same EDF recordings. The [synthetic benchmark](https://github.com/Yiming-S/DA4BCI-Python/tree/main/benchmark) measures changes in feature distributions. Compare decoders on held-out labels when choosing a method, especially if the methods change scale or dimension.
 
-To reproduce an analysis, record the package and dependency versions. To install an exact version, name it, for example `python -m pip install da4bci==0.2.0`.
+To reproduce an analysis, record the package and dependency versions. To install an exact version, name it, for example `python -m pip install da4bci==0.3.0`.
 
 For a development snapshot, install Git and replace `<sha>` with the full commit ID in `python -m pip install "git+https://github.com/Yiming-S/DA4BCI-Python.git@<sha>"`.
 
@@ -168,6 +168,6 @@ If you used the Python package, cite the archived release and give the version. 
 
 > Shen, Y., & Degras, D. (2026). *DA4BCI-Python* (v0.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343489](https://doi.org/10.5281/zenodo.25343489)
 
-[All versions on Zenodo](https://doi.org/10.5281/zenodo.25343489) · [Citation metadata](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CITATION.cff)
+[All versions on Zenodo](https://doi.org/10.5281/zenodo.25343489) · [Version 0.3.0](https://doi.org/10.5281/zenodo.25760855) · [Citation metadata](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CITATION.cff)
 
 [Project page](https://yimings.com.cn/portfolio/2026-python-package-da4bci/) · [Changes](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CHANGELOG.md) · [MIT license](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE)
