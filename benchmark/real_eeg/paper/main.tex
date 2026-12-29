@@ -110,7 +110,7 @@ matching~\cite{zanini2018}.
 MIDA scores kernel components by their Hilbert--Schmidt independence criterion (HSIC) dependence on the
 domain~\cite{yan2018}. Both set the default kernel bandwidth to the median pairwise trial distance. In the tested
 commit, MIDA offers \texttt{max=False} (penalizing domain dependence as in~\cite{yan2018}) and \texttt{max=True}
-(rewarding it); testing both gives eleven package configurations.
+(rewarding it), which was the default at that commit. We tested both, which gives eleven package configurations.
 \item \emph{SPD covariance transport:} PT~\cite{yair2019} and aligned Riemannian transport (ART)~\cite{zanini2018}
 estimate feature covariances with analytic Ledoit--Wolf shrinkage, transport the source covariance to the target
 covariance on the SPD manifold, and match domain means.
@@ -237,10 +237,11 @@ confidence intervals~\cite{inthout2014}. $P$~values for the eleven package confi
 combination of transfer setting, input condition, and feature type; 95\% confidence intervals are reported unadjusted.
 
 The datasets, transfer settings, package methods, primary outcome, and baseline contrasts were documented before the
-full run, after single-participant pilot and timing checks on Zhou2016 and Stieger2021 (both retained) prompted adding
-the centered condition and no-shift control. Direct contrasts of covariance alignments and distance selection against
-centering, follow-up checks on M3D and GFK, and duplicate exclusions were added after the results of the first full run
-had been seen; results with all participants appear in Section~\ref{sec:sensitivity}.
+full run. A pilot on one Zhou2016 participant came first and prompted adding the centered condition and no-shift
+control. One Stieger2021 participant was used only to time the code. Both participants are retained in the results.
+Direct contrasts of covariance alignments and distance selection against centering, follow-up checks on M3D and GFK, and
+duplicate exclusions were added after the results of the first full run had been seen; results with all participants
+appear in Section~\ref{sec:sensitivity}.
 
 \section{Results}
 
