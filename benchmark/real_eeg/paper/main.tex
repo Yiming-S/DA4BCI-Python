@@ -198,7 +198,9 @@ after seeing its labels.
 We varied the number of components of SA, TCA, MIDA and GFK (2, 5, 10, 20 and 40, up to the number of features). To
 imitate use during a session, we split the target into consecutive blocks of 10, 20 or 40 trials and adapted each block
 on its own. Sessions with fewer than two blocks were left out. To test the effect of class balance, we subsampled the
-target to an 80:20 class ratio and, for reference, to the same number of trials at a 50:50 ratio.
+target to an 80:20 class ratio and, for reference, to the same number of trials at a 50:50 ratio. We also computed the
+area under the receiver operating characteristic (ROC) curve (AUC), which does not depend on the decision threshold, and
+analyzed it in the same way as balanced accuracy.
 
 \subsection{Statistical analysis}
 
@@ -310,8 +312,8 @@ Euclidean and Riemannian alignment of the covariance matrices.}
 \subsection{Threshold or separation?}
 
 A linear classifier can fail on a new domain in two ways: its threshold can be misplaced, or its direction can be wrong.
-Balanced accuracy reflects both, whereas the area under the ROC curve (AUC) depends only on the ranking of the trials and
-therefore on the direction. Centering changes only the threshold, so it leaves AUC unchanged.
+Balanced accuracy reflects both, whereas AUC depends only on the ranking of the trials and therefore on the direction.
+Centering changes only the threshold, so it leaves AUC unchanged.
 
 No package method raised AUC significantly (Table~\ref{tab:auc}). GFK across participants with tangent space features came
 closest (\val{auc.subject.raw.ts.gfk}, Holm-corrected $P=\val{auc.subject.raw.ts.gfk.p}$). GFK keeps ten principal
