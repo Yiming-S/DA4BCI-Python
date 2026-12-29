@@ -1,0 +1,26 @@
+\begin{table}[tb]
+\centering\small
+\caption{Adaptation methods in the package and the defaults used. The last column states whether the method makes the
+two domain means equal. Only M3D uses source labels.}
+\label{tab:methods}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.7cm}l@{}}
+\toprule
+Method & Operation & Defaults & Means\\
+\midrule
+SA~\cite{fernando2013} & Standardizes each domain and aligns the leading principal components & 10 components & Equal\\
+CORAL~\cite{sun2016} & Maps the source covariance to the target covariance & Ridge $10^{-5}$ & Kept\\
+TCA~\cite{pan2011} & Kernel components with a small mean discrepancy & 10 components, $\mu=1$ & Kept\\
+MIDA~\cite{yan2018} & Kernel components scored by their dependence on the domain & 10 components, $\mu=0.1$ & Kept$^{a}$\\
+GFK~\cite{gong2012} & Kernel integrated along the path between two principal subspaces & 10 dimensions & Kept\\
+RD~\cite{zanini2018}$^{b}$ & Rotates the source principal axes to the target axes & None & Kept\\
+PT~\cite{yair2019} & Parallel transport of the source covariance, with mean matching & Analytic shrinkage & Equal\\
+ART~\cite{zanini2018}$^{b}$ & Riemannian transport of the source covariance, with mean matching & Analytic shrinkage & Equal\\
+OT~\cite{courty2017} & Entropic optimal transport with barycentric mapping & Automatic regularization & Equal\\
+M3D~\cite{luo2024} & TCA, then SA, then refinement with pseudo-labels & Up to 30 components, 10 iterations & Equal$^{c}$\\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+
+\raggedright\footnotesize $^{a}$ With \texttt{max=False} the means become nearly equal. $^{b}$ Package-specific variants based on the
+Riemannian geometry of covariance matrices. $^{c}$ After the first two stages.
+\end{table}
