@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 * CORAL now uses the symmetric square roots of Sun et al. (2016). The earlier
   Cholesky factors matched the target covariance but also rotated the source,

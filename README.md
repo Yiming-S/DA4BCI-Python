@@ -1,12 +1,12 @@
-If you used version 0.2.0 of the Python package, cite the archived release.
+If you used the Python package, cite the archived release and give the version. This DOI covers all versions.
 
-> Shen, Y., & Degras, D. (2026). *DA4BCI-Python* (v0.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343490](https://doi.org/10.5281/zenodo.25343490)
+> Shen, Y., & Degras, D. (2026). *DA4BCI-Python* (v0.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343489](https://doi.org/10.5281/zenodo.25343489)
 
 # DA4BCI-Python
 
 [![PyPI](https://img.shields.io/pypi/v/da4bci.svg)](https://pypi.org/project/da4bci/) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343489.svg)](https://doi.org/10.5281/zenodo.25343489) [![Tests](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml) [![Python version](https://img.shields.io/badge/Python-3.9%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE) [![Documentation](https://img.shields.io/badge/docs-parameters-325570)](docs/parameters.md) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](validation/README.md)
 
-EEG features can shift across recording sessions or participants. **DA4BCI-Python lets you compare 10 domain adaptation methods in Python and measure how the distributions change.**
+EEG features can shift across recording sessions or participants. **DA4BCI-Python lets you compare 11 domain adaptation methods in Python and measure how the distributions change.**
 
 [Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](examples/eeg/README.md) · [Methods](#methods) · [Python parameters](docs/parameters.md) · [Benchmarks](benchmark/README.md) · [R version](https://github.com/Yiming-S/DA4BCI) · [Citation](#authors-and-citation)
 
@@ -142,7 +142,7 @@ Call `domain_adaptation()` with the argument shown below. Here `p` is the input 
 
 [Compare R and Python](validation/README.md) on identical features or start from the same EDF recordings. The [synthetic benchmark](https://github.com/Yiming-S/DA4BCI-Python/tree/main/benchmark) measures changes in feature distributions. Compare decoders on held-out labels when choosing a method, especially if the methods change scale or dimension.
 
-To reproduce an analysis, record the package and dependency versions. To install [version 0.2.0](https://pypi.org/project/da4bci/0.2.0/), run `python -m pip install da4bci==0.2.0`.
+To reproduce an analysis, record the package and dependency versions. To install an exact version, name it, for example `python -m pip install da4bci==0.2.0`.
 
 For a development snapshot, install Git and replace `<sha>` with the full commit ID in `python -m pip install "git+https://github.com/Yiming-S/DA4BCI-Python.git@<sha>"`.
 
@@ -164,10 +164,10 @@ Report issues with a minimal simulated example, input dimensions and package ver
 - [Yiming Shen](https://yimings.com.cn) (maintainer) · [ORCID](https://orcid.org/0009-0004-6282-3755) · sym0574@gmail.com
 - David Degras · david.degras@umb.edu
 
-If you used version 0.2.0 of the Python package, cite the archived release.
+If you used the Python package, cite the archived release and give the version. This DOI covers all versions.
 
-> Shen, Y., & Degras, D. (2026). *DA4BCI-Python* (v0.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343490](https://doi.org/10.5281/zenodo.25343490)
+> Shen, Y., & Degras, D. (2026). *DA4BCI-Python* (v0.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343489](https://doi.org/10.5281/zenodo.25343489)
 
-[Version 0.2.0 on Zenodo](https://zenodo.org/records/25343490) · [All versions](https://doi.org/10.5281/zenodo.25343489) · [Citation metadata](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CITATION.cff)
+[All versions on Zenodo](https://doi.org/10.5281/zenodo.25343489) · [Citation metadata](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CITATION.cff)
 
 [Project page](https://yimings.com.cn/portfolio/2026-python-package-da4bci/) · [Changes](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CHANGELOG.md) · [MIT license](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE)

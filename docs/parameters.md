@@ -25,7 +25,7 @@ The last column applies to both outputs. Pass the keys below in the `control` di
 | `coral` | `lambda=1e-5` | Regularize covariance estimates. Use either `{"lambda": 1e-4}` or `{"lam": 1e-4}`. | p |
 | `tca` | `k=10, sigma=None, mu=1` | Choose component count, Gaussian kernel bandwidth and positive regularization. | up to min(k, n) |
 | `mida` | `k=10, sigma=None, mu=0.1, max=False` | Set the component count, bandwidth and positive variance weight. The default penalizes dependence on domain identity. Set `max=True` to reward it, as versions up to 0.2.0 did. | up to min(k, n) |
-| `gfk` | `dim_subspace=10` | Choose the internal subspace size. Use a value below p to compare lower-dimensional subspaces. | p |
+| `gfk` | `dim_subspace=10` | Choose the internal subspace size. Use a value below p: with `dim_subspace` equal to p, GFK only multiplies all features by the same factor. GFK does not remove a mean difference, so center each domain first. | p |
 | `rd` | None | Rotate the source covariance axes. | p |
 | `pt` | None | Align the mean and shrinkage covariance. | p |
 | `art` | None | Transport shrinkage covariance estimates. | p |
@@ -102,6 +102,6 @@ for trial in trials:
 
 ## Distance measures
 
-Use `distance_summary(a, b, include=[...])` to select from `MMD`, `MMD2`, `Energy`, `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. Omit `include` to request all seven. Set `sigma` explicitly for comparable kernel bandwidths. PAD uses `pad_folds=5`, `pad_ridge=1e-3` and `pad_seed=0` by default. The default `format="list"` returns a dictionary. Use `format="table"` for metric and value columns.
+Use `distance_summary(a, b, include=[...])` to select from `MMD`, `MMD2`, `Energy`, `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. Omit `include` to request all seven. `Geodesic` compares the subspaces that the two domains span, so it is zero when both have more trials than features. Set `sigma` explicitly for comparable kernel bandwidths. PAD uses `pad_folds=5`, `pad_ridge=1e-3` and `pad_seed=0` by default. The default `format="list"` returns a dictionary. Use `format="table"` for metric and value columns.
 
 [Quick start](../README.md#quick-start) · [EEG example](../examples/eeg/README.md) · [R and Python comparisons](../validation/README.md)
