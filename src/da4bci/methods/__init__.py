@@ -12,6 +12,7 @@ from da4bci.methods.art import domain_adaptation_art
 from da4bci.methods.pt import domain_adaptation_pt
 from da4bci.methods.ot import domain_adaptation_ot
 from da4bci.methods.m3d import domain_adaptation_m3d
+from da4bci.methods.lsc import domain_adaptation_lsc
 
 
 def _check_2d(source_data, target_data):
@@ -38,7 +39,8 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
     source_data : ndarray (n_s, p)
     target_data : ndarray (n_t, p)
     method : str
-        One of 'tca', 'sa', 'mida', 'rd', 'coral', 'gfk', 'art', 'pt', 'ot', 'm3d'.
+        One of 'tca', 'sa', 'mida', 'rd', 'coral', 'gfk', 'art', 'pt', 'ot', 'm3d',
+        'lsc'.
     control : dict or None
         Method-specific parameters. CORAL accepts "lambda" or its alias "lam".
 
@@ -50,7 +52,8 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
         control = {}
     _check_2d(source_data, target_data)
 
-    valid = ("tca", "sa", "mida", "rd", "coral", "gfk", "art", "pt", "ot", "m3d")
+    valid = ("tca", "sa", "mida", "rd", "coral", "gfk", "art", "pt", "ot", "m3d",
+             "lsc")
     if method not in valid:
         raise ValueError(f"Invalid method '{method}'. Must be one of {valid}")
 
@@ -114,4 +117,16 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
             label_offset=control.get("label_offset", 0),
             expl_var=control.get("expl_var", 0.90),
             max_dim=control.get("max_dim", 30),
+        )
+
+    elif method == "lsc":
+        if "source_labels" not in control:
+            raise ValueError("method='lsc' requires control['source_labels']")
+        return domain_adaptation_lsc(
+            source_data=source_data,
+            source_labels=control["source_labels"],
+            target_data=target_data,
+            prior_strength=control.get("prior_strength", 10),
+            maxit=control.get("maxit", 500),
+            tol=control.get("tol", 1e-6),
         )

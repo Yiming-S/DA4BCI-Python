@@ -38,11 +38,12 @@ check_case <- function(path, ns, nt, p) {
     ot = list(eps = bw^2/4, maxit = 5000, tol = 1e-9),
     m3d = list(source_labels = labels, l_iter = 3,
                stage1 = list(method = "tca", control = list(k = 3, sigma = bw)),
-               stage2 = list(method = "sa", control = list(k = 3, dim_subspace = 3)))
+               stage2 = list(method = "sa", control = list(k = 3, dim_subspace = 3))),
+    lsc = list(source_labels = labels, prior_strength = 5, maxit = 200, tol = 1e-8)
   )
   # CORAL, PT, RD and ART already use their defaults below.
-  for (m in c("sa", "tca", "mida", "m3d", "gfk", "ot")) {
-    ctrl <- if (m == "m3d") list(source_labels = labels) else list()
+  for (m in c("sa", "tca", "mida", "m3d", "lsc", "gfk", "ot")) {
+    ctrl <- if (m %in% c("m3d", "lsc")) list(source_labels = labels) else list()
     z <- domain_adaptation(x, y, m, ctrl)
     emit(paste0("default.", m, ".source"), z$weighted_source_data)
     emit(paste0("default.", m, ".target"), z$target_data)
@@ -76,11 +77,27 @@ check_case <- function(path, ns, nt, p) {
       emit("pt.residual", residual)
     }
     if (m == "gfk") emit("gfk.kernel", z$G)
+    if (m == "lsc") emit("lsc.priors", z$target_priors)
     if (m == "ot") {
       stopifnot(z$converged, z$residual <= 1e-9)
       emit("ot.plan", z$ot_plan)
     }
   }
+  # Trials are feature vectors, or regularized covariances of blocks of ten rows.
+  recenter <- function(key, trials, state) {
+    out <- NULL
+    for (trial in trials) {
+      step <- recenter_update(state, trial)
+      state <- step$state
+      out <- rbind(out, as.vector(step$output))
+    }
+    emit(paste0(key, ".output"), out)
+    emit(paste0(key, ".reference"), state$reference)
+  }
+  recenter("online.features", split(y, row(y)), recenter_init(colMeans(x), weight = 5, rate = 0.05))
+  blocks <- lapply(seq_len(nt %/% 10), function(i) crossprod(y[10*i - 9:0, ]) / 10 + diag(p))
+  recenter("online.riemann", blocks, recenter_init())
+  recenter("online.euclid", blocks, recenter_init(crossprod(x) / ns, weight = 5, metric = "euclid"))
 }
 cases <- read.csv("cases.csv", stringsAsFactors = FALSE)
 for (i in seq_len(nrow(cases))) {

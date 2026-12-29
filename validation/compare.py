@@ -97,10 +97,11 @@ def results(x, y, labels):
         ot=dict(eps=bw**2/4, maxit=5000, tol=1e-9),
         m3d=dict(source_labels=labels, l_iter=3,
                  stage1=dict(method="tca", control=dict(k=3, sigma=bw)),
-                 stage2=dict(method="sa", control=dict(k=3, dim_subspace=3))))
+                 stage2=dict(method="sa", control=dict(k=3, dim_subspace=3))),
+        lsc=dict(source_labels=labels, prior_strength=5, maxit=200, tol=1e-8))
     # CORAL, PT, RD and ART already use their defaults below.
-    for method in ("sa", "tca", "mida", "m3d", "gfk", "ot"):
-        ctrl = dict(source_labels=labels) if method == "m3d" else {}
+    for method in ("sa", "tca", "mida", "m3d", "lsc", "gfk", "ot"):
+        ctrl = dict(source_labels=labels) if method in ("m3d", "lsc") else {}
         z = da.domain_adaptation(x, y, method, ctrl)
         out[f"default.{method}.source"] = z["weighted_source_data"]
         out[f"default.{method}.target"] = z["target_data"]
@@ -131,10 +132,29 @@ def results(x, y, labels):
                 raise ValueError("Invalid PT covariance map")
         if method == "gfk":
             out["gfk.kernel"] = z["G"]
+        if method == "lsc":
+            out["lsc.priors"] = z["target_priors"][:, None]
         if method == "ot":
             if not z["converged"] or not z["residual"] <= 1e-9:
                 raise ValueError("OT did not converge")
             out["ot.plan"] = z["ot_plan"]
+
+    # Trials are feature vectors, or regularized covariances of blocks of ten rows.
+    def recenter(key, trials, state):
+        steps = []
+        for trial in trials:
+            step = da.recenter_update(state, trial)
+            state = step["state"]
+            steps.append(step["output"].ravel())
+        out[key + ".output"] = np.array(steps)
+        reference = state["reference"]
+        out[key + ".reference"] = reference if reference.ndim == 2 else reference[:, None]
+
+    recenter("online.features", y, da.recenter_init(x.mean(0), weight=5, rate=0.05))
+    p = y.shape[1]
+    blocks = [b.T @ b / 10 + np.eye(p) for b in y[:len(y) // 10 * 10].reshape(-1, 10, p)]
+    recenter("online.riemann", blocks, da.recenter_init())
+    recenter("online.euclid", blocks, da.recenter_init(x.T @ x / len(x), weight=5, metric="euclid"))
     return out
 
 

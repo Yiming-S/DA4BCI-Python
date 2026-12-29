@@ -26,6 +26,12 @@
   et al. (2018). The earlier default rewarded dependence, so the domains stayed
   apart. Pass `max=True` (`maximize=True` in `domain_adaptation_mida()`) to
   reproduce earlier results.
+* New method `lsc`, label-shift centering. It removes the mean of each domain,
+  corrected for the class proportions of the target, which it estimates without
+  target labels. It needs `source_labels`. In the real EEG benchmark it helped
+  only participants with well separated classes.
+* New functions `recenter_init()` and `recenter_update()` recenter feature
+  vectors or covariance matrices one trial at a time, for online decoding.
 * TCA and MIDA raise `ValueError` when the data give no usable default
   bandwidth, for example when most trials are identical.
 * CORAL and RD outputs change, as do TCA, MIDA and M3D outputs that used these

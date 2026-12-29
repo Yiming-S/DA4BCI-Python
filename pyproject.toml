@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "da4bci"
 version = "0.2.0"
-description = "Align EEG features across sessions or participants with ten domain adaptation methods and measure distribution shift."
+description = "Align EEG features across sessions or participants with eleven domain adaptation methods and measure distribution shift."
 readme = "PYPI.md"
 license = "MIT"
 license-files = ["LICENSE"]
