@@ -27,5 +27,8 @@ htmlcov/
 *.swp
 *~
 
+# Local Claude Code settings and worktrees
+.claude/
+
 # Local cross-language validation reports
 /parity-results/
