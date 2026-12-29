@@ -21,7 +21,9 @@ def domain_adaptation_m3d(source_data, source_labels, target_data,
     source_labels : array-like (n_s,)
     target_data : ndarray (n_t, p)
     stage1 : dict with 'method' and 'control', or None.
-        None uses TCA with automatic dimension and bandwidth.
+        None uses TCA with automatic dimension and bandwidth. When stage 2
+        is SA, the automatic dimension stays below the number of trials in
+        each domain.
     stage2 : dict with 'method' and 'control', or None.
         None uses SA. When 'control' has no k, stage 2 uses the k of stage 1.
     l_iter : int
@@ -74,9 +76,14 @@ def domain_adaptation_m3d(source_data, source_labels, target_data,
         H = np.eye(n) - np.ones((n, n)) / n
         return H @ K @ H
 
-    # Auto-dimensioning — matches R: if is.null(stage1$control$k)
+    # Auto-dimensioning, when stage 1 has no k
     if stage1["control"].get("k") is None:
-        stage1["control"]["k"] = auto_dim(np.vstack([source_data, target_data]))
+        cap = max_dim
+        if stage2["method"] == "sa":
+            # SA keeps fewer components than a domain has trials. It would drop
+            # the rest whatever they carry, because TCA equalizes their variance.
+            cap = max(1, min(cap, len(source_data) - 1, len(target_data) - 1))
+        stage1["control"]["k"] = auto_dim(np.vstack([source_data, target_data]), cap=cap)
 
     # R: if (is.null(stage2$control$dim_subspace))
     #   stage2$control$dim_subspace <- min(stage1$control$k, max_dim)

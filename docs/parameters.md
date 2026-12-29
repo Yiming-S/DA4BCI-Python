@@ -53,7 +53,7 @@ model = domain_adaptation(source, target, "m3d", {"source_labels": labels})
 print(model["weighted_source_data"].shape, model["target_data"].shape)
 ```
 
-- `stage1` defaults to `{"method": "tca", "control": {}}`, with automatic component count and bandwidth. The component count uses standardized pooled PCA with `expl_var=0.90` and `max_dim=30`.
+- `stage1` defaults to `{"method": "tca", "control": {}}`, with automatic component count and bandwidth. The component count uses standardized pooled PCA with `expl_var=0.90` and `max_dim=30`. When stage 2 is SA, the automatic count is also at most the number of trials in the smaller domain minus one, because SA cannot keep more. If you set `k` yourself, keep it within that limit.
 - `stage2` defaults to `{"method": "sa", "control": {}}`. Its `k` controls SA and defaults to the first stage's k. SA then only standardizes each domain and rotates the components. A smaller k can discard class information, because TCA components have equal variance. Its `control["dim_subspace"]` sets the final projection size and defaults to the smaller of the first stage's k and `max_dim`, capped at n.
 - The remaining defaults are `l_iter=10`, `lambda_ridge=0.01`, `eta_kernel=0.1` and `label_offset=0`. See the [implementation](../src/da4bci/methods/m3d.py) for the iterative update.
 
