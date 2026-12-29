@@ -104,6 +104,23 @@ def from_ma2022(root, subject, mne):
     return sessions, [names[i] for i in used]
 
 
+def from_ma2020(root, subject, mne):
+    """Fifteen blocks per participant. Annotation 1 is the right hand, 2 the right elbow."""
+    sessions = []
+    for path in sorted(Path(root, f"sub-{subject:03d}").glob("*motorimagery*.cnt")):
+        raw = mne.io.read_raw_cnt(path, preload=True)
+        names = {c.upper(): c for c in raw.ch_names}
+        raw.pick([names[c] for c in MOTOR]).reorder_channels([names[c] for c in MOTOR])
+        raw.filter(*BAND)
+        raw.resample(RATE)
+        events, codes = mne.events_from_annotations(raw)
+        epochs = mne.Epochs(raw, events, {k: codes[k] for k in "12"}, tmin=0, tmax=SECONDS, baseline=None,
+                            preload=True)
+        trials = epochs.get_data(copy=False)[:, :, :SAMPLES] * 1e6
+        sessions.append((trials, (epochs.events[:, 2] == codes["2"]).astype(int)))
+    return sessions, list(MOTOR)
+
+
 def from_yang2025(root, subject, mne):
     """Imagery starts 1.5 s after the cue marker, as in MOABB."""
     sessions = []
@@ -140,12 +157,14 @@ def main():
     parser.add_argument("subject", type=int)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cache", help="folder with earlier epoch files")
-    parser.add_argument("--raw", help="folder of the Ma2022 or Yang2025 release")
+    parser.add_argument("--raw", help="folder of the Ma2020, Ma2022 or Yang2025 release")
     parser.add_argument("--channels", help="comma-separated names if the cache has none")
     args = parser.parse_args()
     mne = quiet()
     if args.dataset == "Ma2022":
         sessions, names = from_ma2022(args.raw, args.subject, mne)
+    elif args.dataset == "Ma2020" and args.raw:
+        sessions, names = from_ma2020(args.raw, args.subject, mne)
     elif args.dataset == "Yang2025":
         sessions, names = from_yang2025(args.raw, args.subject, mne)
     elif args.cache:

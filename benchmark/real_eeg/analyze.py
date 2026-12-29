@@ -1,26 +1,31 @@
 """Statistics for the real-data benchmark: participant means, pooled contrasts, distances."""
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy import optimize, stats
 
+from run import EXCLUDED
+
 PACKAGE = ["sa", "coral", "tca", "mida", "mida_inv", "gfk", "rd", "pt", "art", "ot", "m3d"]
 REFERENCES = ["none", "center", "zscore"]
-DATASETS = ["BNCI2014_001", "BNCI2014_004", "Zhou2016", "Zhou2020", "Kumar2024", "Ma2020", "Ma2022",
-            "Yang2025", "Stieger2021"]
 # Geodesic compares the spanned subspaces, so it is zero whenever trials outnumber features.
 DISTANCES = ["MMD", "Energy", "PAD", "Mahalanobis", "Wasserstein"]
 PROBLEM = ["setting", "experiment", "dataset", "subject", "target", "alignment", "feature", "option", "classifier"]
 
 
+def excluded(frame):
+    out = np.zeros(len(frame), bool)
+    for dataset, subjects in EXCLUDED.items():
+        out |= ((frame.dataset == dataset) & frame.subject.isin(subjects)).to_numpy()
+    return out
+
+
 def read(folder):
-    paths = sorted(Path(folder).glob("*.csv"))
-    with ProcessPoolExecutor(8) as pool:
-        parts = list(pool.map(pd.read_csv, paths, chunksize=20))
+    parts = [pd.read_csv(path) for path in sorted(Path(folder).glob("*.csv"))]
     frame = pd.concat([p.assign(error=p["error"].fillna("").astype(str)) for p in parts], ignore_index=True)
+    frame = frame[~excluded(frame)].reset_index(drop=True)
     frame["option"] = frame["option"].fillna("").astype(str).str.replace(r"\.0$", "", regex=True)
     return frame
 
@@ -148,6 +153,7 @@ def main():
     everything = REFERENCES[1:] + PACKAGE
     save(contrasts(primary, "none", everything, by), "gain_over_none")
     save(contrasts(primary, "center", ["none", "zscore"] + PACKAGE, by), "gain_over_center")
+    save(contrasts(primary[primary.dataset != "Ma2022"], "none", everything, by), "gain_without_ma2022")
     # Covariance alignment without any feature method, against raw inputs.
     auc = average(frame[(frame.experiment == "main") & (frame.classifier == "lda")], "auc")
     for scores, name in ((primary, "gain_of_alignment"), (auc, "gain_of_alignment_auc")):

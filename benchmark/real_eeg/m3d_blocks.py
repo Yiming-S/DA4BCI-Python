@@ -9,14 +9,13 @@ does not depend on the default of the installed version.
 import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import balanced_accuracy_score
 
 from da4bci import domain_adaptation
-from run import BLOCKS, aligned_source, classifier, features, pairs
+from run import BLOCKS, DATASETS, aligned_source, classifier, features, pairs, participants
 
 DATA = sys.argv[1]
 COUNT = 8  # blocks per session
@@ -30,11 +29,11 @@ def default_size(a, b):
     return min(int(np.argmax(np.cumsum(values) / values.sum() >= 0.9)) + 1, 30)
 
 
-def one(path):
+def one(problem):
     warnings.filterwarnings("ignore")
-    dataset, subject = path.stem.rsplit("_", 1)
+    dataset, subject = problem
     rows = []
-    for target, groups, ys, ct, yt in list(pairs(DATA, dataset, int(subject), "session"))[:2]:
+    for target, groups, ys, ct, yt in list(pairs(DATA, dataset, subject, "session"))[:2]:
         a, b = features("ts", aligned_source(groups, "raw"), ys, ct)
         for length in BLOCKS:
             blocks = [np.arange(i * length, (i + 1) * length) for i in range(min(COUNT, len(yt) // length))]
@@ -53,7 +52,7 @@ def one(path):
                         x, z = out["weighted_source_data"], out["target_data"]
                     score.append(classifier("lda").fit(x, ys).decision_function(z))
                 truth = yt[np.concatenate(blocks)]
-                rows.append(dict(dataset=dataset, subject=int(subject), target=target, length=length, method=method,
+                rows.append(dict(dataset=dataset, subject=subject, target=target, length=length, method=method,
                                  accuracy=balanced_accuracy_score(truth, np.concatenate(score) > 0)))
     return rows
 
@@ -61,7 +60,8 @@ def one(path):
 if __name__ == "__main__":
     from analyze import contrasts
     with ProcessPoolExecutor(int(sys.argv[3])) as pool:
-        frame = pd.DataFrame([row for part in pool.map(one, sorted(Path(DATA).glob("*.npz"))) for row in part])
+        problems = [(d, s) for d in DATASETS for s in participants(DATA, d)]
+        frame = pd.DataFrame([row for part in pool.map(one, problems) for row in part])
     people = frame.groupby(["dataset", "subject", "length", "method"], as_index=False)["accuracy"].mean()
     table = contrasts(people.rename(columns=dict(accuracy="score")), "none", ["uncapped", "capped"], ["length"])
     table.to_csv(sys.argv[2], index=False, float_format="%.6g")

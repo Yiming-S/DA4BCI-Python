@@ -32,6 +32,10 @@ from da4bci import distance_summary, domain_adaptation, euclidean_alignment, sig
 warnings.filterwarnings("ignore")
 SEED = 20261228
 SOURCE_LIMIT = 1000   # cross-subject source trials, shared equally by participant and class
+DATASETS = ("BNCI2014_001", "BNCI2014_004", "Zhou2016", "Zhou2020", "Kumar2024", "Ma2020", "Ma2022", "Yang2025",
+            "Stieger2021")
+# Participants with a recording that the dataset contains twice (see duplicates.py) are neither targets nor sources.
+EXCLUDED = {"Ma2022": (1, 2, 8, 9, 15, 16, 17, 18, 19, 20), "Stieger2021": (33,)}
 METHODS = ("none", "center", "zscore", "sa", "coral", "tca", "mida", "mida_inv", "gfk", "rd", "pt",
            "art", "ot", "m3d")
 DISTANCES = ("MMD", "Energy", "PAD", "Mahalanobis", "Geodesic", "Wasserstein")
@@ -47,6 +51,11 @@ def load(folder, dataset, subject):
     if dataset == "Ma2020":  # fifteen blocks recorded on three days
         session = session // 5
     return cov, y, session
+
+
+def participants(folder, dataset):
+    numbers = (int(p.stem.split("_")[-1]) for p in Path(folder).glob(f"{dataset}_*.npz"))
+    return sorted(n for n in numbers if n not in EXCLUDED.get(dataset, ()))
 
 
 def shrink(cov, amount=1e-3):
@@ -192,8 +201,7 @@ def pairs(folder, dataset, subject, setting):
             half[members[:len(members) // 2]] = True
         yield int(numbers[0]), [c[half]], label[half], c[~half], label[~half]
         return
-    others = sorted(int(p.stem.split("_")[-1]) for p in Path(folder).glob(f"{dataset}_*.npz"))
-    others.remove(subject)
+    others = [other for other in participants(folder, dataset) if other != subject]
     rng = np.random.default_rng([SEED, subject])
     share = max(2, SOURCE_LIMIT // (2 * len(others)))
     groups, labels = [], []
@@ -275,6 +283,8 @@ def main():
     parser.add_argument("--data", required=True)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    if args.subject in EXCLUDED.get(args.dataset, ()):
+        parser.error("this participant is excluded, see EXCLUDED")
     start = time.time()
     path = args.output / f"{args.setting}_{args.experiment}_{args.dataset}_{args.subject:03d}.csv"
     if path.exists():
