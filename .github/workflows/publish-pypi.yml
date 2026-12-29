@@ -1,19 +1,27 @@
-name: Publish da4bci 0.2.0 to PyPI
+name: Publish da4bci 0.3.0 to PyPI
 
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Upload the verified 0.2.0 distributions to PyPI
+        description: Upload the verified 0.3.0 distributions to PyPI
         required: true
         type: boolean
         default: false
+      wheel_sha256:
+        description: SHA-256 of the wheel from an earlier run that you checked (needed to publish)
+        type: string
+        default: ""
+      sdist_sha256:
+        description: SHA-256 of the source distribution from the same run (needed to publish)
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: pypi-0.2.0
+  group: pypi-0.3.0
   cancel-in-progress: false
 
 jobs:
@@ -23,25 +31,39 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 09288ba7e841d1120145ccbeb95c215dba05ce21 # v0.2.0
+          ref: 03fe76de17aaf17e4a057414c29060061d9c8914 # v0.3.0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13.9"
-      - name: Build from the archived release and check both SHA-256 hashes
+      - name: Build from the archived release
         run: |
           python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.4 pathspec==1.1.1 pluggy==1.7.0 pyproject-hooks==1.3.3 trove-classifiers==2026.9.21.13
           python -m build --no-isolation
-          sha256sum --check <<'HASHES'
-          eddf4b2c15f11d61024bb23489db0ec6b81931196926bc542289b8f75e1b79f6  dist/da4bci-0.2.0-py3-none-any.whl
-          9a318b922f840df8a99f1a43a793e27657d82be2e36a1beebd6d63b669e1d7a1  dist/da4bci-0.2.0.tar.gz
-          HASHES
+          sha256sum dist/*
+      - name: List the contents and refuse files outside the package
+        run: |
+          unzip -Z1 dist/da4bci-0.3.0-py3-none-any.whl | tee contents.txt
+          tar tzf dist/da4bci-0.3.0.tar.gz | tee -a contents.txt
+          if grep -E 'benchmark|paper|\.(tex|bib|pdf)$' contents.txt; then exit 1; fi
+      - name: Install the wheel and import it
+        run: |
+          python -m pip install dist/da4bci-0.3.0-py3-none-any.whl
+          cd "$RUNNER_TEMP"
+          test "$(python -c 'import da4bci; print(da4bci.__version__)')" = 0.3.0
+      - name: Compare with the hashes of the verified build
+        if: inputs.publish
+        env:
+          WHEEL: ${{ inputs.wheel_sha256 }}
+          SDIST: ${{ inputs.sdist_sha256 }}
+        run: |
+          printf '%s  %s\n' "$WHEEL" dist/da4bci-0.3.0-py3-none-any.whl "$SDIST" dist/da4bci-0.3.0.tar.gz | sha256sum --check --strict
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: distributions
           path: |
-            dist/da4bci-0.2.0-py3-none-any.whl
-            dist/da4bci-0.2.0.tar.gz
+            dist/da4bci-0.3.0-py3-none-any.whl
+            dist/da4bci-0.3.0.tar.gz
           if-no-files-found: error
           retention-days: 3
 
@@ -51,7 +73,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: pypi
-      url: https://pypi.org/project/da4bci/0.2.0/
+      url: https://pypi.org/project/da4bci/0.3.0/
     permissions:
       id-token: write
     steps:
