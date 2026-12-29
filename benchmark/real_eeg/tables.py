@@ -55,8 +55,8 @@ def dataset_table(data, out):
     body = "\n".join(lines)
     (out / "table_datasets.tex").write_text(f"""\\begin{{table}}[tb]
 \\centering\\small
-\\caption{{Datasets. The participants with copied recordings (Section~\\ref{{sec:copies}}) are already excluded. Trials are the
-median number per session. Channels are those used in the analysis.}}
+\\caption{{Datasets. Participants with duplicate recordings (Section~\\ref{{sec:copies}}) are already excluded. Trials: median
+number per session. Channels: number used in the analysis.}}
 \\label{{tab:data}}
 \\begin{{tabular}}{{@{{}}llrrrr@{{}}}}
 \\toprule
@@ -80,8 +80,8 @@ def copies_table(copies, out):
             lines.append(f"{name} & {first} & {where} & {row.trials} & {row.labels_differ}\\\\")
     (out / "table_copies.tex").write_text(r"""\begin{table}[htb]
 \centering\small
-\caption{Copied recordings, as participant/session in the numbering of each release. Trials is the number of matching
-trials among those used here, and the last column counts those whose two labels differ.}
+\caption{Duplicate recordings, given as participant/session in the numbering of each release. Trials: number of matching
+trials among those used here. Labels differ: number of these trials whose two labels differ.}
 \label{tab:copies}
 \begin{tabular}{@{}lllrr@{}}
 \toprule
@@ -150,7 +150,7 @@ def auc_table(gain, out):
             lines.append(r"\midrule")
     (out / "table_auc.tex").write_text(r"""\begin{table}[tb]
 \centering\small
-\caption{Pooled change in the area under the ROC curve ($\times 100$) from no adaptation, with its 95\% confidence
+\caption{Pooled change in the area under the ROC curve ($\times 100$) relative to no adaptation, with its 95\% confidence
 interval, for raw inputs. An asterisk marks package configurations with a Holm-corrected $P<0.05$.}
 \label{tab:auc}
 \begin{tabular}{@{}lrrrr@{}}
@@ -186,7 +186,7 @@ def per_dataset_table(levels, out):
 \centering\small
 \setlength{\tabcolsep}{4.5pt}
 \caption{Balanced accuracy (\%) by dataset with tangent space features. EA and RA are covariance alignments without a
-feature-level method. Within is cross-validation inside the target session.}
+feature-level method. Within: cross-validation inside the target session.}
 \label{tab:bydataset}
 \begin{tabular}{@{}l""" + "r" * len(columns) + r"""@{}}
 \toprule
