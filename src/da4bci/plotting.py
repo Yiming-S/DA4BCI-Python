@@ -10,7 +10,8 @@ def plot_data_comparison(source_data, target_data, Z_s=None, Z_t=None,
     Parameters
     ----------
     source_data, target_data : ndarray (n, p)
-    Z_s, Z_t : ndarray or None, adapted data.
+    Z_s, Z_t : ndarray or None
+        Adapted data.
     description : str
     method : 'pca' or 'tsne'
 

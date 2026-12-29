@@ -10,7 +10,8 @@ def rbf_kernel(x, y, sigma, standard_scale=True):
     ----------
     x : ndarray (n_x, p)
     y : ndarray (n_y, p)
-    sigma : float > 0
+    sigma : float
+        Positive bandwidth.
     standard_scale : bool
         If True, gamma = 1/(2*sigma^2); else gamma = 1/sigma^2.
 

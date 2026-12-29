@@ -73,7 +73,8 @@ def domain_adaptation_lsc(source_data, source_labels, target_data,
     Parameters
     ----------
     source_data : ndarray (n_s, p)
-    source_labels : array-like (n_s,), at least three trials per class
+    source_labels : array-like (n_s,)
+        At least three trials per class.
     target_data : ndarray (n_t, p)
     prior_strength : float
         Weight, in trials, of the assumption that the target has the class

@@ -9,11 +9,16 @@ def kmm_weights(Xs, Xt, sigma=None, B=100, eps=None):
 
     Parameters
     ----------
-    Xs : ndarray (n, d) source samples.
-    Xt : ndarray (m, d) target samples.
-    sigma : float or None, bandwidth; defaults to sigma_med.
-    B : float, upper bound for each weight.
-    eps : float or None, tolerance on total weight.
+    Xs : ndarray (n, d)
+        Source samples.
+    Xt : ndarray (m, d)
+        Target samples.
+    sigma : float or None
+        Bandwidth. By default use sigma_med.
+    B : float
+        Upper bound for each weight.
+    eps : float or None
+        Tolerance on total weight.
 
     Returns
     -------

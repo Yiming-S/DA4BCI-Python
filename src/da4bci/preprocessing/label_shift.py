@@ -8,8 +8,10 @@ def label_shift_em(Ps_yx, pi_s, tol=1e-7, maxit=200):
 
     Parameters
     ----------
-    Ps_yx : ndarray (n_t, K), source-model posteriors on target (rows sum to 1).
-    pi_s : array-like (K,), source priors.
+    Ps_yx : ndarray (n_t, K)
+        Source-model posteriors on target (rows sum to 1).
+    pi_s : array-like (K,)
+        Source priors.
     tol : float
     maxit : int
 

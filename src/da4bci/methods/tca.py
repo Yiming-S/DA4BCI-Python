@@ -13,10 +13,13 @@ def domain_adaptation_tca(source_data, target_data, k=10, sigma=None, mu=1):
     ----------
     source_data : ndarray (n_s, p)
     target_data : ndarray (n_t, p)
-    k : int, number of latent components.
-    sigma : float or None, RBF bandwidth. By default use
+    k : int
+        Number of latent components.
+    sigma : float or None
+        RBF bandwidth. By default use
         ``sigma_med(source_data, target_data)``.
-    mu : float, regularization.
+    mu : float
+        Regularization.
 
     Returns
     -------

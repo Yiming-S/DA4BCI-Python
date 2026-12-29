@@ -136,9 +136,12 @@ def compute_mahalanobis(source, target, cov_choice="pooled",
     ----------
     source : ndarray (n_s, p)
     target : ndarray (n_t, p)
-    cov_choice : str, one of "pooled", "source", "target"
-    shrinkage_alpha : float or None, in [0, 1]
-    ridge : float >= 0
+    cov_choice : str
+        One of "pooled", "source", "target".
+    shrinkage_alpha : float or None
+        From 0 to 1.
+    ridge : float
+        Zero or larger.
     squared : bool
 
     Returns

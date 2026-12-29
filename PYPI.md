@@ -36,6 +36,7 @@ Use both matrices returned by the same call. For example, subspace alignment can
 ## Examples and documentation
 
 - [EEG tutorial with derived features and optional EDF extraction](https://github.com/Yiming-S/DA4BCI-Python/blob/main/examples/eeg/README.md)
+- [Documentation website with one page per method](https://yiming-s.github.io/DA4BCI-Python/)
 - [Method parameters, label requirements and output dimensions](https://github.com/Yiming-S/DA4BCI-Python/blob/main/docs/parameters.md)
 - [R and Python validation](https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md)
 - [R implementation](https://github.com/Yiming-S/DA4BCI)

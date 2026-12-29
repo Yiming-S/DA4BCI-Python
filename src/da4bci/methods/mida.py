@@ -13,12 +13,16 @@ def domain_adaptation_mida(source_data, target_data, k=10, sigma=None, mu=0.1,
     ----------
     source_data : ndarray (n_s, p)
     target_data : ndarray (n_t, p)
-    k : int, components to keep.
-    sigma : float or None, RBF bandwidth. By default use
+    k : int
+        Components to keep.
+    sigma : float or None
+        RBF bandwidth. By default use
         ``sigma_med(source_data, target_data)``. The kernel also sees a 0/1
         domain column, so rescale features that are much smaller than 1.
-    mu : float, regularization.
-    maximize : bool, maximize (True) or minimize (False) domain dependence.
+    mu : float
+        Regularization.
+    maximize : bool
+        Maximize (True) or minimize (False) domain dependence.
         Corresponds to R's ``max`` parameter. The default False is the
         independence objective in Yan et al., Eq. (7),
         doi:10.1109/TCYB.2016.2633306. True rewards dependence instead and was
