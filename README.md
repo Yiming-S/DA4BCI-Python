@@ -114,7 +114,7 @@ Call `domain_adaptation()` with the argument shown below. Here `p` is the input 
 | Multi-step adaptation | `m3d` | Refine alignment using class structure | Yes | Yes | Final projection size |
 
 - M3D takes `control = {"source_labels": y}` with one label per source observation.
-- MIDA emphasizes domain dependence by default. To penalize it, use `control = {"max": False}`.
+- MIDA penalizes dependence on the domain by default. To reward it instead, use `control = {"max": True}`, the default up to version 0.2.0.
 - For OT, check `converged` and `residual` before using the output. The selected regularization is returned as `epsilon`.
 
 ## Validation and reproducibility

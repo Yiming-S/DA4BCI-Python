@@ -24,7 +24,7 @@ The last column applies to both outputs. Pass the keys below in the `control` di
 | `sa` | `k=10` | Align standardized principal subspaces. Use at least two rows per domain. | min(k, p, ns−1, nt−1) |
 | `coral` | `lambda=1e-5` | Regularize covariance estimates. Use either `{"lambda": 1e-4}` or `{"lam": 1e-4}`. | p |
 | `tca` | `k=10, sigma=None, mu=1` | Choose component count, Gaussian kernel bandwidth and positive regularization. | up to min(k, n) |
-| `mida` | `k=10, sigma=None, mu=0.1, max=True` | Set the component count, bandwidth and positive variance weight. The default rewards dependence on domain identity. Set `max=False` to penalize it. | up to min(k, n) |
+| `mida` | `k=10, sigma=None, mu=0.1, max=False` | Set the component count, bandwidth and positive variance weight. The default penalizes dependence on domain identity. Set `max=True` to reward it, as versions up to 0.2.0 did. | up to min(k, n) |
 | `gfk` | `dim_subspace=10` | Choose the internal subspace size. Use a value below p to compare lower-dimensional subspaces. | p |
 | `rd` | None | Rotate the source covariance axes. | p |
 | `pt` | None | Align the mean and shrinkage covariance. | p |
