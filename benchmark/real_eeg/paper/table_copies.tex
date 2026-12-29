@@ -1,11 +1,10 @@
 \begin{table}[htb]
 \centering\small
-\caption{Duplicate recordings, given as participant/session in the numbering of each release. Trials: number of matching
-trials among those used here. Labels differ: number of these trials whose two labels differ.}
+\caption{Duplicate recordings detected in public releases, indexed as participant/session using each dataset's numbering. Trials count the matched analyzed trials, and Labels differ count matched trials carrying different class labels.}
 \label{tab:copies}
 \begin{tabular}{@{}lllrr@{}}
 \toprule
-Dataset & Recording & Same EEG as & Trials & Labels differ\\
+Dataset & Recording & Duplicate of & Trials & Labels differ\\
 \midrule
 Ma2022 & 1/4 & 2/3 & 50 & 0\\
 Ma2022 & 8/5 & 9/2 & 100 & 54\\
@@ -16,7 +15,7 @@ Ma2022 & 16/2 & 18/4 & 100 & 0\\
 Ma2022 & 16/3 & 18/5 & 100 & 0\\
 Ma2022 & 16/4 & 19/2 & 95 & 0\\
 Ma2022 & 20/2 & 20/3 & 100 & 52\\
-Stieger2021 & 33/1 & trials 75 positions later & 19 & 0\\
+Stieger2021 & 33/1 & 33/1 (75 trials later) & 19 & 0\\
 \bottomrule
 \end{tabular}
 \end{table}

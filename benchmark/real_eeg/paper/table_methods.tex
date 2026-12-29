@@ -1,26 +1,24 @@
-\begin{table}[tb]
+\begin{table}[!tb]
 \centering\small
-\caption{Adaptation methods in the package and the defaults used. The last column states whether the method makes the
-two domain means equal or keeps their difference. Only M3D uses source labels.}
+\caption{Feature-level domain adaptation methods in \pkg{} and their default settings. The last column states whether the transformation aligns source and target domain means. Only M3D uses source class labels during adaptation.}
 \label{tab:methods}
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.7cm}l@{}}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}l@{}}
 \toprule
-Method & Operation & Defaults & Means\\
+Method & Operation & Package defaults & Aligns means\\
 \midrule
-SA~\cite{fernando2013} & Standardizes each domain and aligns the leading principal components & 10 components & Equal\\
-CORAL~\cite{sun2016} & Maps the source covariance to the target covariance & Ridge $10^{-5}$ & Kept\\
-TCA~\cite{pan2011} & Kernel components with a small mean discrepancy & 10 components, $\mu=1$ & Kept\\
-MIDA~\cite{yan2018} & Kernel components scored by their dependence on the domain & 10 components, $\mu=0.1$ & Kept$^{a}$\\
-GFK~\cite{gong2012} & Kernel integrated along the path between two principal subspaces & 10 dimensions & Kept\\
-RD~\cite{zanini2018}$^{b}$ & Rotates the source principal axes to the target axes & None & Kept\\
-PT~\cite{yair2019} & Parallel transport of the source covariance, with mean matching & Analytic shrinkage & Equal\\
-ART~\cite{zanini2018}$^{b}$ & Riemannian transport of the source covariance, with mean matching & Analytic shrinkage & Equal\\
-OT~\cite{courty2017} & Entropic optimal transport with barycentric mapping & Automatic regularization & Equal\\
-M3D~\cite{luo2024} & TCA, then SA, then refinement with pseudo-labels & Up to 30 components, 10 iterations & Equal$^{c}$\\
+SA~\cite{fernando2013} & Standardizes domains and aligns leading principal components & 10 components & Yes\\
+CORAL~\cite{sun2016} & Whitens source covariance and re-colors to target covariance & Ridge $10^{-5}$ & No\\
+TCA~\cite{pan2011} & Kernel projection minimizing domain mean discrepancy & 10 components, $\mu=1$ & No\\
+MIDA~\cite{yan2018} & Kernel projection reducing domain dependence & 10 components, $\mu=0.1$ & No$^{a}$\\
+GFK~\cite{gong2012} & Integrates projection kernel along subspace geodesic & 10 dimensions & No\\
+RD~\cite{zanini2018}$^{b}$ & Rotates source principal axes to match target axes & None & No\\
+PT~\cite{yair2019} & Parallel transport of source covariance with mean matching & Analytic shrinkage & Yes\\
+ART~\cite{zanini2018}$^{b}$ & Riemannian transport of source covariance with mean matching & Analytic shrinkage & Yes\\
+OT~\cite{courty2017} & Entropic optimal transport with barycentric mapping & Automatic regularization & Yes\\
+M3D~\cite{luo2024} & TCA and SA followed by iterative pseudo-label refinement & Up to 30 components, 10 iterations & Yes$^{c}$\\
 \bottomrule
 \end{tabularx}
 \vspace{2pt}
 
-\raggedright\footnotesize $^{a}$ With \texttt{max=False} the means become nearly equal. $^{b}$ Package-specific variants based on the
-Riemannian geometry of covariance matrices. $^{c}$ After the first two stages.
+\raggedright\footnotesize $^{a}$ With \texttt{max=False} (the v0.3.0 default), domain means become nearly equal. $^{b}$ Feature-space variants adapted from the Riemannian covariance framework of~\cite{zanini2018}. $^{c}$ Domain means match after the first two stages.
 \end{table}
