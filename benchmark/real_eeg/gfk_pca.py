@@ -8,22 +8,21 @@ that is fitted on the pooled unlabeled trials of both domains.
 import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
-from run import adapt, aligned_source, classifier, features, pairs
+from run import DATASETS, adapt, aligned_source, classifier, features, pairs, participants
 
 DATA = sys.argv[1]
 
 
-def one(path):
+def one(problem):
     warnings.filterwarnings("ignore")
-    dataset, subject = path.stem.rsplit("_", 1)
+    dataset, subject = problem
     rows = []
-    for target, groups, ys, ct, yt in pairs(DATA, dataset, int(subject), "subject"):
+    for target, groups, ys, ct, yt in pairs(DATA, dataset, subject, "subject"):
         a, b = features("ts", aligned_source(groups, "raw"), ys, ct)
         b = b - b.mean(axis=0)
         axes = np.linalg.svd(np.vstack([a, b]), full_matrices=False)[2]
@@ -32,16 +31,16 @@ def one(path):
             inputs[f"pca{count}"] = a @ axes[:count].T, b @ axes[:count].T
         for method, (x, z) in inputs.items():
             score = classifier("lda").fit(x, ys).decision_function(z)
-            rows.append(dict(dataset=dataset, subject=int(subject), method=method,
+            rows.append(dict(dataset=dataset, subject=subject, method=method,
                              accuracy=balanced_accuracy_score(yt, score > 0), auc=roc_auc_score(yt, score)))
     return rows
 
 
 if __name__ == "__main__":
     from analyze import contrasts
-    paths = [p for p in sorted(Path(DATA).glob("*.npz")) if not p.stem.startswith("Zhou2020")]
+    problems = [(d, s) for d in DATASETS if d != "Zhou2020" for s in participants(DATA, d)]
     with ProcessPoolExecutor(int(sys.argv[3])) as pool:
-        frame = pd.DataFrame([row for part in pool.map(one, paths) for row in part])
+        frame = pd.DataFrame([row for part in pool.map(one, problems) for row in part])
     tables = []
     for measure in ("accuracy", "auc"):
         people = frame.assign(measure=measure).rename(columns={measure: "score"})

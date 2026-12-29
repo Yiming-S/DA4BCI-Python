@@ -21,10 +21,10 @@ import pandas as pd
 from pyriemann.geometry.mean import mean_riemann
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
-from analyze import DATASETS, holm, pooled
+from analyze import holm, pooled
 from da4bci import recenter_init, recenter_update
 from lsc import DEVELOPMENT, fitted_features
-from run import align, aligned_source, classifier, pairs
+from run import DATASETS, align, aligned_source, classifier, pairs, participants
 
 GRID = [(w, r) for w in (None, 5, 10, 20, 40) for r in (0, 0.02, 0.05)]
 CHOSEN = (5, 0.05)  # (weight, rate) with the highest mean accuracy of the three uses on the development datasets
@@ -84,8 +84,7 @@ def run(folder, output, phase=""):
     output.mkdir(parents=True, exist_ok=True)
     configs = GRID if phase == "development" else [CHOSEN, (None, 0)]
     for dataset in DEVELOPMENT if phase == "development" else DATASETS:
-        for path in sorted(Path(folder).glob(f"{dataset}_*.npz")):
-            subject = int(path.stem.rsplit("_", 1)[1])
+        for subject in participants(folder, dataset):
             for setting in ("session", "subject"):
                 done = output / f"{setting}_{dataset}_{subject:03d}.csv"
                 if done.exists() or (setting, dataset) == ("subject", "Zhou2020"):

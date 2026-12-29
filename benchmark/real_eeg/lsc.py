@@ -25,9 +25,9 @@ from scipy.optimize import minimize_scalar
 from scipy.special import expit
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
-from analyze import DATASETS, holm, pooled
+from analyze import holm, pooled
 from da4bci.methods.lsc import domain_adaptation_lsc
-from run import SEED, align, aligned_source, classifier, csp_filters, pairs
+from run import DATASETS, SEED, align, aligned_source, classifier, csp_filters, pairs, participants
 
 DEVELOPMENT = ("BNCI2014_001", "BNCI2014_004", "Zhou2016")
 METHODS = ("none", "center", "im", "lsc")
@@ -116,8 +116,7 @@ def run(folder, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     for dataset in DATASETS:
-        for path in sorted(Path(folder).glob(f"{dataset}_*.npz")):
-            subject = int(path.stem.rsplit("_", 1)[1])
+        for subject in participants(folder, dataset):
             for setting in ("session", "subject"):
                 done = output / f"{setting}_{dataset}_{subject:03d}.csv"
                 if done.exists() or (setting, dataset) == ("subject", "Zhou2020"):

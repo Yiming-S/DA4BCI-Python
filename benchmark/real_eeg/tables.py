@@ -7,8 +7,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from analyze import DATASETS, PACKAGE
+from analyze import PACKAGE
 from figures import FEATURES, NAMES, ORDER, SETTINGS
+from run import DATASETS, EXCLUDED, participants
 
 TASKS = dict(BNCI2014_001=("tangermann2012", "Left/right hand"), BNCI2014_004=("leeb2007", "Left/right hand"),
              Zhou2016=("zhou2016", "Left/right hand"), Zhou2020=("zhou2021", "Left/right hand"),
@@ -34,7 +35,7 @@ def dataset_table(data, out):
     lines = []
     total = 0
     for name in DATASETS:
-        files = sorted(Path(data).glob(f"{name}_*.npz"))
+        files = [Path(data) / f"{name}_{subject:03d}.npz" for subject in participants(data, name)]
         sessions, trials, channels = [], [], set()
         for path in files:
             with np.load(path) as z:
@@ -50,7 +51,8 @@ def dataset_table(data, out):
     body = "\n".join(lines)
     (out / "table_datasets.tex").write_text(f"""\\begin{{table}}[tb]
 \\centering\\small
-\\caption{{Datasets. Trials are the median number per session. Channels are those used in the analysis.}}
+\\caption{{Datasets. The participants with copied recordings (Section~\\ref{{sec:copies}}) are already excluded. Trials are the
+median number per session. Channels are those used in the analysis.}}
 \\label{{tab:data}}
 \\begin{{tabular}}{{@{{}}llrrrr@{{}}}}
 \\toprule
@@ -62,6 +64,30 @@ Dataset & Task & Participants & Sessions & Trials & Channels\\\\
 \\end{{table}}
 """)
     return total
+
+
+def copies_table(copies, out):
+    """Recordings that a dataset contains twice."""
+    lines = []
+    for name, part in copies.groupby("dataset", sort=False):
+        for row in part.itertuples():
+            first, second = f"{row.subject}/{row.session}", f"{row.copy_subject}/{row.copy_session}"
+            where = f"trials {row.offset} positions later" if first == second else second
+            lines.append(f"{name} & {first} & {where} & {row.trials} & {row.labels_differ}\\\\")
+    (out / "table_copies.tex").write_text(r"""\begin{table}[htb]
+\centering\small
+\caption{Copied recordings, as participant/session in the numbering of each release. Trials is the number of matching
+trials among those used here, and the last column counts those whose two labels differ.}
+\label{tab:copies}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Dataset & Recording & Same EEG as & Trials & Labels differ\\
+\midrule
+""" + "\n".join(lines) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+""")
 
 
 def gain_table(gain, accuracy, out):
@@ -176,6 +202,7 @@ def quoted(read):
     """Every pooled result as key -> text, for \\val{key} in the manuscript."""
     out = {}
     for name, short in (("gain_over_none", "gain"), ("gain_over_center", "center"), ("gain_auc", "auc"),
+                        ("gain_with_copies", "all"), ("gain_without_ma2022", "noma"),
                         ("gain_logistic", "lr"), ("gain_of_alignment", "align"),
                         ("gain_of_alignment_auc", "alignauc"), ("gain_batch", "batch"),
                         ("gain_imbalance", "ratio"), ("gain_by_size", "size"), ("selection", "select"),
@@ -216,6 +243,9 @@ def main():
     read = lambda name: pd.read_csv(tables / f"{name}.csv")
     numbers = {}
     numbers["Nparticipants"] = dataset_table(data, out)
+    numbers["Nexcluded"] = sum(len(v) for v in EXCLUDED.values())
+    numbers["Nall"] = numbers["Nparticipants"] + numbers["Nexcluded"]
+    copies_table(read("duplicates"), out)
     versions = json.loads(environment.read_text())
     numbers.update(PythonVersion=versions["python"], SklearnVersion=versions["scikit-learn"],
                    PyriemannVersion=versions["pyriemann"])
