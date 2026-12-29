@@ -32,3 +32,6 @@ htmlcov/
 
 # Local cross-language validation reports
 /parity-results/
+
+# Built documentation website
+docs/_build/

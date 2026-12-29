@@ -11,7 +11,8 @@ def domain_adaptation_sa(source_data, target_data, k=10):
     ----------
     source_data : ndarray (n_s, p)
     target_data : ndarray (n_t, p)
-    k : int, number of principal components.
+    k : int
+        Number of principal components.
 
     Returns
     -------

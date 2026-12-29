@@ -78,8 +78,10 @@ def recenter_update(state, x):
 
     Parameters
     ----------
-    state : dict from recenter_init or previous recenter_update.
-    x : ndarray (p,) feature vector or (c, c) covariance matrix of one trial.
+    state : dict
+        From recenter_init or the previous recenter_update.
+    x : ndarray (p,) or (c, c)
+        Feature vector or covariance matrix of one trial.
 
     Returns
     -------

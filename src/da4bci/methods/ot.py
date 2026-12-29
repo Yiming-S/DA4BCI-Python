@@ -15,9 +15,11 @@ def domain_adaptation_ot(source_data, target_data, eps=None, maxit=1000,
         By default use the larger of 5% of the median cost and 1/500 of
         the largest cost after subtracting column and then row minima.
         For zero costs any positive value works and we use 1.
-    maxit : int, default 1000
+    maxit : int
+        Largest number of iterations.
     tol : float
-    cost : str, 'sqeuclidean' or 'euclidean'.
+    cost : str
+        'sqeuclidean' or 'euclidean'.
 
     Returns
     -------

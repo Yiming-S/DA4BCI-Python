@@ -41,7 +41,7 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/Yiming-S/DA4BCI-Python"
 Repository = "https://github.com/Yiming-S/DA4BCI-Python"
-Documentation = "https://github.com/Yiming-S/DA4BCI-Python/blob/main/docs/parameters.md"
+Documentation = "https://yiming-s.github.io/DA4BCI-Python/"
 Issues = "https://github.com/Yiming-S/DA4BCI-Python/issues"
 Changelog = "https://github.com/Yiming-S/DA4BCI-Python/blob/main/CHANGELOG.md"
 

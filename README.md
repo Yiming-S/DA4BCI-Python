@@ -4,11 +4,11 @@ If you used the Python package, cite the archived release and give the version. 
 
 # DA4BCI-Python
 
-[![PyPI](https://img.shields.io/pypi/v/da4bci.svg)](https://pypi.org/project/da4bci/) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343489.svg)](https://doi.org/10.5281/zenodo.25343489) [![Tests](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml) [![Python version](https://img.shields.io/badge/Python-3.9%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE) [![Documentation](https://img.shields.io/badge/docs-parameters-325570)](docs/parameters.md) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](validation/README.md)
+[![PyPI](https://img.shields.io/pypi/v/da4bci.svg)](https://pypi.org/project/da4bci/) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343489.svg)](https://doi.org/10.5281/zenodo.25343489) [![Tests](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml) [![Python version](https://img.shields.io/badge/Python-3.9%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE) [![Documentation](https://img.shields.io/badge/docs-website-325570)](https://yiming-s.github.io/DA4BCI-Python/) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](validation/README.md)
 
 EEG features can shift across recording sessions or participants. **DA4BCI-Python lets you compare 11 domain adaptation methods in Python and measure how the distributions change.**
 
-[Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](examples/eeg/README.md) · [Methods](#methods) · [Python parameters](docs/parameters.md) · [Benchmarks](benchmark/README.md) · [R version](https://github.com/Yiming-S/DA4BCI) · [Citation](#authors-and-citation)
+**[Documentation website](https://yiming-s.github.io/DA4BCI-Python/)** · [Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](examples/eeg/README.md) · [Methods](#methods) · [Python parameters](docs/parameters.md) · [Benchmarks](benchmark/README.md) · [R version](https://github.com/Yiming-S/DA4BCI) · [Citation](#authors-and-citation)
 
 ![CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058.](docs/cover.svg)
 
@@ -115,7 +115,7 @@ The [parameter guide](docs/parameters.md#online-recentering) shows the same for 
 
 ## Methods
 
-[Choose a method by shift type and available labels](https://github.com/Yiming-S/DA4BCI/blob/main/ALGORITHM_SELECTION_GUIDE.md) · [Python parameters](docs/parameters.md)
+[Choose a method](https://yiming-s.github.io/DA4BCI-Python/choose.html) · [Python parameters](docs/parameters.md)
 
 Call `domain_adaptation()` with the argument shown below. Here `p` is the input feature count. The output column count applies to both matrices. None of the eleven methods requires target class labels.
 

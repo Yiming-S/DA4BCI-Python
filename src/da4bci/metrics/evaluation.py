@@ -99,7 +99,8 @@ def distance_summary(source, target, sigma=None,
     sigma : float or None
     include : list of str or None
         Metrics to include. Default: all.
-    format : str, 'list' or 'table'.
+    format : str
+        'list' or 'table'.
         'list' returns a dict; 'table' returns a dict-of-lists with
         columns 'Metric' and 'Value', plus 'sigma_used' attribute.
 

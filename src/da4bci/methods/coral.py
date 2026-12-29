@@ -11,10 +11,12 @@ def domain_adaptation_coral(source_data, target_data, lam=None, center=True):
     ----------
     source_data : ndarray (n_s, p)
     target_data : ndarray (n_t, p)
-    lam : float or None, regularization for covariance. By default use 1e-5,
+    lam : float or None
+        Regularization for covariance. By default use 1e-5,
         multiplied by the mean variance of the domain when this is below 1.
         A number is used as given.
-    center : bool, map the centered source and add the target mean. With False
+    center : bool
+        Map the centered source and add the target mean. With False
         the map also multiplies the source mean, which can move the domains
         further apart. False was the behavior up to version 0.3.0.
 

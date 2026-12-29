@@ -227,7 +227,8 @@ def log_map(P_omega, P_i):
     Parameters
     ----------
     P_omega : ndarray (p, p) or dict with 'sqrt' and 'inv_sqrt'.
-    P_i : ndarray (p, p) SPD matrix.
+    P_i : ndarray (p, p)
+        SPD matrix.
 
     Returns
     -------
@@ -257,7 +258,8 @@ def exp_map(P_omega, S_i):
     Parameters
     ----------
     P_omega : ndarray (p, p) or dict with 'sqrt' and 'inv_sqrt'.
-    S_i : ndarray (p, p) symmetric tangent matrix.
+    S_i : ndarray (p, p)
+        Symmetric tangent matrix.
 
     Returns
     -------
@@ -285,8 +287,10 @@ def align_riemannian_transport(cov_S, cov_T):
 
     Parameters
     ----------
-    cov_S : list of (p, p) SPD matrices (source).
-    cov_T : list of (p, p) SPD matrices (target).
+    cov_S : list of ndarray (p, p)
+        SPD matrices of the source.
+    cov_T : list of ndarray (p, p)
+        SPD matrices of the target.
 
     Returns
     -------

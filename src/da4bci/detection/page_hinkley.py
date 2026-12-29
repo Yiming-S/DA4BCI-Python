@@ -44,7 +44,8 @@ def ph_update(state, x):
 
     Parameters
     ----------
-    state : dict from ph_init or previous ph_update.
+    state : dict
+        From ph_init or the previous ph_update.
     x : float
 
     Returns
