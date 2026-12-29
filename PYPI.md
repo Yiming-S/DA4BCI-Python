@@ -14,7 +14,7 @@ For the optional POT backend for Wasserstein distance, install `da4bci[transport
 
 ## Align two recordings
 
-This example uses simulated features. CORAL aligns the source covariance with the target covariance.
+This example uses simulated features. CORAL aligns the mean and covariance of the source with those of the target.
 
 ```python
 import numpy as np

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "da4bci"
-version = "0.3.0"
+version = "0.4.0"
 description = "Align EEG features across sessions or participants with eleven domain adaptation methods and measure distribution shift."
 readme = "PYPI.md"
 license = "MIT"
@@ -14,12 +14,14 @@ authors = [
     { name = "Yiming Shen", email = "sym0574@gmail.com" },
     { name = "David Degras", email = "david.degras@umb.edu" },
 ]
-keywords = ["EEG", "BCI", "domain-adaptation", "transfer-learning", "optimal-transport", "riemannian"]
+keywords = ["EEG", "BCI", "brain-computer interface", "domain adaptation", "transfer learning", "distribution shift", "motor imagery", "CORAL", "optimal transport", "Riemannian geometry"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
 ]
 dependencies = [
     "numpy>=1.21",
@@ -39,7 +41,6 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/Yiming-S/DA4BCI-Python"
 Repository = "https://github.com/Yiming-S/DA4BCI-Python"
-
 Documentation = "https://github.com/Yiming-S/DA4BCI-Python/blob/main/docs/parameters.md"
 Issues = "https://github.com/Yiming-S/DA4BCI-Python/issues"
 Changelog = "https://github.com/Yiming-S/DA4BCI-Python/blob/main/CHANGELOG.md"
