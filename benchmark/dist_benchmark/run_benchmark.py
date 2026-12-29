@@ -102,7 +102,7 @@ def method_options(method, x, y, sigma):
         "tca": tca,
         "mida": {"k": K, "sigma": sigma, "mu": 0.1, "max": False},
         "sa": {"k": K},
-        "coral": {"lambda": 1e-5},
+        "coral": {"lambda": 1e-5, "center": False},
         "gfk": {"dim_subspace": K},
     }.get(method, {})
 

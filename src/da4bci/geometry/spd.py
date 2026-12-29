@@ -80,6 +80,16 @@ def LW_covariance(x):
     return S_shrunk
 
 
+def _unit_scale(A):
+    """Return the mean eigenvalue of A, at most 1, to scale absolute tolerances.
+
+    EEG in volts has variances near 1e-10, far below tolerances that suit
+    microvolts or standardized features.
+    """
+    scale = np.trace(A) / len(A)
+    return float(scale) if 0 < scale < 1 else 1.0
+
+
 def matrix_power(A, power, eig_eps=1e-6, ridge_eps=1e-6, max_retry=3):
     """Compute A^power for SPD matrix A via eigendecomposition.
 
@@ -89,6 +99,10 @@ def matrix_power(A, power, eig_eps=1e-6, ridge_eps=1e-6, max_retry=3):
         Symmetric positive definite matrix.
     power : float
         Exponent.
+    eig_eps, ridge_eps : float
+        Smallest eigenvalue and ridge. Both are multiplied by the mean
+        eigenvalue of A when it is below 1, so the unit of the data does not
+        matter.
 
     Returns
     -------
@@ -118,8 +132,11 @@ def matrix_power(A, power, eig_eps=1e-6, ridge_eps=1e-6, max_retry=3):
         except np.linalg.LinAlgError:
             pass
 
+    scale = _unit_scale(A)
+    eig_eps = eig_eps * scale
+
     # Spectral decomposition with iterative ridge
-    ridge = ridge_eps
+    ridge = ridge_eps * scale
     vals = None
     vecs = None
     for _ in range(max_retry):
@@ -158,7 +175,8 @@ def riemannian_mean(cov_matrices, max_iterations=500, epsilon=1e-5):
     cov_matrices : ndarray (p, p, m) or list of (p, p) arrays.
     max_iterations : int
     epsilon : float
-        Convergence tolerance on Frobenius norm.
+        Convergence tolerance on Frobenius norm. It is multiplied by the mean
+        eigenvalue when this is below 1, as for covariances of EEG in volts.
 
     Returns
     -------
@@ -172,10 +190,11 @@ def riemannian_mean(cov_matrices, max_iterations=500, epsilon=1e-5):
 
     # Initialize with element-wise mean
     P_omega = cov_matrices.mean(axis=2)
+    scale = _unit_scale(P_omega)
 
     for _ in range(max_iterations):
         vals, vecs = eigh(P_omega)
-        vals = np.maximum(vals, 1e-12)
+        vals = np.maximum(vals, 1e-12 * scale)
         sqrt_P = vecs * np.sqrt(vals)[np.newaxis, :]
         sqrt_P = sqrt_P @ vecs.T
         inv_sqrt_P = vecs * (1.0 / np.sqrt(vals))[np.newaxis, :]
@@ -196,7 +215,7 @@ def riemannian_mean(cov_matrices, max_iterations=500, epsilon=1e-5):
         ew_s, ev_s = eigh(S)
         P_omega = sqrt_P @ ev_s @ np.diag(np.exp(ew_s)) @ ev_s.T @ sqrt_P
 
-        if norm_val < epsilon:
+        if norm_val < epsilon * scale:
             break
 
     return P_omega
@@ -220,7 +239,7 @@ def log_map(P_omega, P_i):
     else:
         P_omega = np.asarray(P_omega, dtype=float)
         vals, vecs = eigh(P_omega)
-        vals = np.maximum(vals, 1e-15)
+        vals = np.maximum(vals, 1e-15 * _unit_scale(P_omega))
         sqrt_P = vecs @ np.diag(np.sqrt(vals)) @ vecs.T
         inv_sqrt_P = vecs @ np.diag(1.0 / np.sqrt(vals)) @ vecs.T
 
@@ -250,7 +269,7 @@ def exp_map(P_omega, S_i):
     else:
         P_omega = np.asarray(P_omega, dtype=float)
         vals, vecs = eigh(P_omega)
-        vals = np.maximum(vals, 1e-15)
+        vals = np.maximum(vals, 1e-15 * _unit_scale(P_omega))
         sqrt_P = vecs @ np.diag(np.sqrt(vals)) @ vecs.T
         inv_sqrt_P = vecs @ np.diag(1.0 / np.sqrt(vals)) @ vecs.T
 

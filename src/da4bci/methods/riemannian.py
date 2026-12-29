@@ -2,16 +2,20 @@
 
 import numpy as np
 from scipy.linalg import svd
+from da4bci.geometry.spd import _unit_scale
 
 
-def domain_adaptation_riemannian(source_data, target_data, ridge=1e-6, pinv_tol=1e-10):
+def domain_adaptation_riemannian(source_data, target_data, ridge=None, pinv_tol=1e-10):
     """Procrustes-like alignment using Riemannian distance.
 
     Parameters
     ----------
     source_data : ndarray (n_s, p)
     target_data : ndarray (n_t, p)
-    ridge : float
+    ridge : float or None
+        Added to the diagonal of both covariances. By default use 1e-6,
+        multiplied by the mean variance of the domain when this is below 1.
+        A number is used as given.
     pinv_tol : float
 
     Returns
@@ -24,8 +28,12 @@ def domain_adaptation_riemannian(source_data, target_data, ridge=1e-6, pinv_tol=
     p = source_data.shape[1]
 
     # Covariance with ridge
-    C_source = np.cov(source_data, rowvar=False, ddof=1) + ridge * np.eye(p)
-    C_target = np.cov(target_data, rowvar=False, ddof=1) + ridge * np.eye(p)
+    def regularized_cov(x):
+        C = np.atleast_2d(np.cov(x, rowvar=False, ddof=1))
+        return C + (1e-6 * _unit_scale(C) if ridge is None else ridge) * np.eye(p)
+
+    C_source = regularized_cov(source_data)
+    C_target = regularized_cov(target_data)
 
     # Invert C_source
     try:

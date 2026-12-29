@@ -1,16 +1,22 @@
 """Correlation Alignment (CORAL)."""
 
 import numpy as np
+from da4bci.geometry.spd import _unit_scale
 
 
-def domain_adaptation_coral(source_data, target_data, lam=1e-5):
+def domain_adaptation_coral(source_data, target_data, lam=None, center=True):
     """CORAL: map the source by Cs^(-1/2) Ct^(1/2) with symmetric roots.
 
     Parameters
     ----------
     source_data : ndarray (n_s, p)
     target_data : ndarray (n_t, p)
-    lam : float, regularization for covariance.
+    lam : float or None, regularization for covariance. By default use 1e-5,
+        multiplied by the mean variance of the domain when this is below 1.
+        A number is used as given.
+    center : bool, map the centered source and add the target mean. With False
+        the map also multiplies the source mean, which can move the domains
+        further apart. False was the behavior up to version 0.3.0.
 
     Returns
     -------
@@ -22,13 +28,14 @@ def domain_adaptation_coral(source_data, target_data, lam=1e-5):
         raise ValueError("CORAL requires finite features")
     p = source_data.shape[1]
 
-    def regularize_cov(C, eps=1e-6):
+    def regularized_cov(x):
+        C = np.atleast_2d(np.cov(x, rowvar=False, ddof=1))
+        eps = 1e-5 if lam is None else lam
+        C = C + (eps * _unit_scale(C) if lam is None else eps) * np.eye(p)
         return C + np.diag(eps * np.diag(C))
 
-    cov_source = np.cov(source_data, rowvar=False, ddof=1) + lam * np.eye(p)
-    cov_target = np.cov(target_data, rowvar=False, ddof=1) + lam * np.eye(p)
-    cov_source = regularize_cov(cov_source, lam)
-    cov_target = regularize_cov(cov_target, lam)
+    cov_source = regularized_cov(source_data)
+    cov_target = regularized_cov(target_data)
 
     def spd_power(C, power):
         # Invert only directions above roundoff, as a pseudoinverse does.
@@ -42,7 +49,10 @@ def domain_adaptation_coral(source_data, target_data, lam=1e-5):
     # rotate the classes. The symmetric roots of Sun et al. (2016) leave the
     # source unchanged when the domains agree and ignore the column order.
     M = spd_power(cov_source, -0.5) @ spd_power(cov_target, 0.5)
-    source_aligned = source_data @ M
+    if center:
+        source_aligned = (source_data - source_data.mean(axis=0)) @ M + target_data.mean(axis=0)
+    else:
+        source_aligned = source_data @ M
 
     return {
         "weighted_source_data": source_aligned,

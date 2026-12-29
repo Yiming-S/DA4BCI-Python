@@ -22,7 +22,7 @@ The last column applies to both outputs. Pass the keys below in the `control` di
 | Method | Defaults | Use | Output columns |
 | --- | --- | --- | --- |
 | `sa` | `k=10` | Align standardized principal subspaces. Use at least two rows per domain. | min(k, p, ns−1, nt−1) |
-| `coral` | `lambda=1e-5` | Regularize covariance estimates. Use either `{"lambda": 1e-4}` or `{"lam": 1e-4}`. | p |
+| `coral` | `lambda=None, center=True` | Regularize covariance estimates. Use either `{"lambda": 1e-4}` or `{"lam": 1e-4}`. The default is 1e-5, multiplied by the mean variance when this is below 1. CORAL also matches the target mean. Set `center=False` to map the uncentered source, as versions up to 0.3.0 did. | p |
 | `tca` | `k=10, sigma=None, mu=1` | Choose component count, Gaussian kernel bandwidth and positive regularization. | up to min(k, n) |
 | `mida` | `k=10, sigma=None, mu=0.1, max=False` | Set the component count, bandwidth and positive variance weight. The default penalizes dependence on domain identity. Set `max=True` to reward it, as versions up to 0.2.0 did. | up to min(k, n) |
 | `gfk` | `dim_subspace=10` | Choose the internal subspace size. Use a value below p: with `dim_subspace` equal to p, GFK only multiplies all features by the same factor. GFK does not remove a mean difference, so center each domain first. | p |

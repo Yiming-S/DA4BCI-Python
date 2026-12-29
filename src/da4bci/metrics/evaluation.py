@@ -60,7 +60,9 @@ def proxy_a_distance(Xs, Xt, folds=5, ridge=1e-3, seed=0):
             continue
         # Standardize
         mu = X[tr].mean(axis=0)
-        sd = np.maximum(X[tr].std(axis=0, ddof=1), 1e-8)
+        sd = X[tr].std(axis=0, ddof=1)
+        # Relative to the largest one when all are small, as for EEG in volts.
+        sd = np.maximum(sd, 1e-8 * (min(1.0, sd.max()) or 1.0))
         Xtr = (X[tr] - mu) / sd
         Xte = (X[te] - mu) / sd
 

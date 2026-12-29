@@ -1,6 +1,7 @@
 """Euclidean alignment for EEG trials."""
 
 import numpy as np
+from da4bci.geometry.spd import _unit_scale
 
 
 def euclidean_alignment(trials, target_R=None):
@@ -30,7 +31,7 @@ def euclidean_alignment(trials, target_R=None):
     def mat_pow(A, p):
         A = (A + A.T) / 2
         vals, vecs = np.linalg.eigh(A)
-        vals = np.maximum(vals, 1e-12) ** p
+        vals = np.maximum(vals, 1e-12 * _unit_scale(A)) ** p
         return vecs @ np.diag(vals) @ vecs.T
 
     Rm12 = mat_pow(R, -0.5)

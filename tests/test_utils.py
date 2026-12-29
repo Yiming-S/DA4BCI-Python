@@ -152,3 +152,37 @@ class TestPageHinkley:
             if out["change"]:
                 any_change = True
         assert not any_change
+
+    @staticmethod
+    def _first_alarm(stream, **settings):
+        s = ph_init(**settings)
+        for i, z in enumerate(stream, 1):
+            out = ph_update(s, z)
+            s = out["state"]
+            if out["change"]:
+                return i
+        return None
+
+    def test_level_of_a_stationary_stream_is_not_a_change(self):
+        """The mean used to start at 0, so any stream above 0 raised an alarm."""
+        for level in (1, 10, 1e4):
+            assert self._first_alarm(np.full(500, level)) is None
+        noise = np.random.RandomState(3).normal(0, 0.1, 500)
+        assert self._first_alarm(5 + noise) is None
+
+    def test_delay_does_not_depend_on_the_level(self):
+        noise = np.random.RandomState(4).normal(0, 0.1, 400)
+        jump = noise + 3 * (np.arange(400) >= 300)
+        at_zero = self._first_alarm(jump)
+        assert 300 < at_zero <= 330
+        assert self._first_alarm(jump + 20) == at_zero
+
+    def test_mean_is_a_running_mean_then_forgets(self):
+        x = np.random.RandomState(5).normal(3, 1, 40)
+        s = ph_init(alpha=0.9)
+        means = []
+        for z in x:
+            s = ph_update(s, z)["state"]
+            means.append(s["mean"])
+        np.testing.assert_allclose(means[:10], np.cumsum(x)[:10] / np.arange(1, 11))
+        np.testing.assert_allclose(means[20], 0.9 * means[19] + 0.1 * x[20])

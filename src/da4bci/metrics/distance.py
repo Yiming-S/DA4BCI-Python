@@ -1,6 +1,7 @@
 """Distance metrics: MMD, Energy, Wasserstein, Mahalanobis, distance matrix."""
 
 import numpy as np
+from da4bci.geometry.spd import _unit_scale
 from da4bci.metrics.kernels import rbf_kernel
 
 
@@ -187,7 +188,7 @@ def compute_mahalanobis(source, target, cov_choice="pooled",
 
     # Stable inversion via eigen
     vals, vecs = np.linalg.eigh(S)
-    eps_val = np.sqrt(np.finfo(float).eps)
+    eps_val = np.sqrt(np.finfo(float).eps) * _unit_scale(S)
     vals = np.maximum(vals, eps_val)
     S_inv = vecs @ np.diag(1.0 / vals) @ vecs.T
 

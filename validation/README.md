@@ -1,5 +1,8 @@
 # Compare the R and Python implementations
 
+Both packages changed CORAL and the scaling of small regularization constants after
+Python version 0.3.0 and R version 0.2.0. Compare checkouts that both have these changes.
+
 ## Independent EEG feature extraction and classification
 
 Install the two packages' dependencies plus MNE-Python and the R package edfReader. Keep the three original EDF files in the R checkout as described in the [EEG tutorial](../examples/eeg/README.md). From this Python checkout run
