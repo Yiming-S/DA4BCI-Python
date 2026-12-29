@@ -1,5 +1,6 @@
 """Write the LaTeX tables and every number quoted in the manuscript."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def gain_table(gain, accuracy, out):
     settings = ["session", "subject"]
     lines = []
     for method in ["none", "center", "zscore"] + [m for m in ORDER if m in PACKAGE]:
-        cells = [NAMES[method].replace("(max=False)", r"(\texttt{max=False})") if method != "none" else "No adaptation"]
+        cells = [re.sub(r"\((max=\w+)\)", r"(\\texttt{\1})", NAMES[method]) if method != "none" else "No adaptation"]
         for setting in settings:
             for feature in FEATURES:
                 pick = lambda t: t[(t.setting == setting) & (t.alignment == "raw") & (t.feature == feature)
@@ -108,7 +109,7 @@ def auc_table(gain, out):
     """Gain in the area under the ROC curve, which ignores the decision threshold."""
     lines = []
     for method in ORDER:
-        cells = [NAMES[method].replace("(max=False)", r"(\texttt{max=False})")]
+        cells = [re.sub(r"\((max=\w+)\)", r"(\\texttt{\1})", NAMES[method])]
         for setting in ("session", "subject"):
             for feature in FEATURES:
                 row = gain[(gain.setting == setting) & (gain.alignment == "raw") & (gain.feature == feature)

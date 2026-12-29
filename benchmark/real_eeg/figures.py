@@ -12,7 +12,7 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 BLUE, ORANGE = "#257de0", "#f47230"
 DIVERGING = LinearSegmentedColormap.from_list("d", ["#ec4647", "#f4a9a5", "#f0f0f0", "#a3c6f1", "#257de0"])
-NAMES = dict(center="Centering", zscore="Domain z-score", sa="SA", coral="CORAL", tca="TCA", mida="MIDA (default)",
+NAMES = dict(center="Centering", zscore="Domain z-score", sa="SA", coral="CORAL", tca="TCA", mida="MIDA (max=True)",
              mida_inv="MIDA (max=False)", gfk="GFK", rd="RD", pt="PT", art="ART", ot="OT", m3d="M3D", none="None")
 ORDER = ["center", "zscore", "pt", "art", "ot", "sa", "mida_inv", "m3d", "coral", "gfk", "tca", "mida", "rd"]
 SETTINGS = dict(split="No shift", session="Cross-session", subject="Cross-participant")
