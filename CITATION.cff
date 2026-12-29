@@ -15,6 +15,10 @@ authors:
 version: "0.4.0"
 date-released: "2026-12-29"
 doi: "10.5281/zenodo.25343489"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25763114"
+    description: "Archived release of version 0.4.0"
 repository-code: "https://github.com/Yiming-S/DA4BCI-Python"
 url: "https://yimings.com.cn/portfolio/2026-python-package-da4bci/"
 license: MIT
