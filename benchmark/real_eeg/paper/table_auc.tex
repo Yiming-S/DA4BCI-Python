@@ -1,7 +1,6 @@
-\begin{table}[tb]
+\begin{table}[!tb]
 \centering\small
-\caption{Pooled change in the area under the ROC curve ($\times 100$) relative to no adaptation, with its 95\% confidence
-interval, for raw inputs. An asterisk marks package configurations with a Holm-corrected $P<0.05$.}
+\caption{Pooled change in ROC AUC ($\times 100$, with 95\% confidence intervals) relative to no adaptation on raw features. Asterisks mark package configurations with Holm-corrected $P<0.05$.}
 \label{tab:auc}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -21,7 +20,7 @@ M3D & $-$1.6 [$-$2.6, $-$0.6] & $-$4.0 [$-$6.9, $-$1.1] & $-$1.5 [$-$5.2, 2.2] &
 CORAL & $+$0.2 [$-$0.2, 0.7] & $-$1.7 [$-$3.0, $-$0.4] & $+$0.2 [$-$0.1, 0.6] & $-$0.5 [$-$1.7, 0.6]\\
 GFK & 0.0 [0.0, 0.0] & $-$0.8 [$-$1.6, $-$0.1] & 0.0 [0.0, 0.0] & $+$1.8 [0.6, 3.0]\\
 TCA & $-$2.0 [$-$3.6, $-$0.4] & $-$1.7 [$-$2.4, $-$0.9]$^{*}$ & $-$0.3 [$-$0.8, 0.3] & $-$3.3 [$-$8.5, 2.0]\\
-MIDA (\texttt{max=True}) & $-$2.2 [$-$3.9, $-$0.6] & $-$1.7 [$-$2.4, $-$1.0]$^{*}$ & $-$0.5 [$-$1.0, $-$0.0] & $-$3.6 [$-$8.8, 1.6]\\
+MIDA (\texttt{max=True}) & $-$2.2 [$-$3.9, $-$0.6] & $-$1.7 [$-$2.4, $-$1.0]$^{*}$ & $-$0.5 [$-$1.0, 0.0] & $-$3.6 [$-$8.8, 1.6]\\
 RD & $-$4.2 [$-$5.8, $-$2.6]$^{*}$ & $-$9.2 [$-$13.2, $-$5.2]$^{*}$ & $-$5.9 [$-$9.3, $-$2.4] & $-$10.8 [$-$17.8, $-$3.7]\\
 \bottomrule
 \end{tabular}
