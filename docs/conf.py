@@ -30,6 +30,8 @@ html_theme = "basic"
 html_title = "DA4BCI"
 html_baseurl = "https://yiming-s.github.io/DA4BCI-Python/"
 html_static_path = ["_static"]
+# Google Search Console reads this file to confirm who owns the site. It has to stay.
+html_extra_path = ["google912734543313c333.html"]
 html_css_files = ["style.css"]
 html_js_files = [("site.js", {"defer": "defer"})]
 html_copy_source = False
