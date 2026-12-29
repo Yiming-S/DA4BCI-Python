@@ -22,6 +22,10 @@
   source or target trials, SA had to discard components, and the class
   information could be lost. Results with more trials in both domains are
   unchanged for the default `max_dim=30`. A `k` that you set is used as given.
+* MIDA now penalizes dependence on the domain by default, the objective of Yan
+  et al. (2018). The earlier default rewarded dependence, so the domains stayed
+  apart. Pass `max=True` (`maximize=True` in `domain_adaptation_mida()`) to
+  reproduce earlier results.
 * TCA and MIDA raise `ValueError` when the data give no usable default
   bandwidth, for example when most trials are identical.
 * CORAL and RD outputs change, as do TCA, MIDA and M3D outputs that used these

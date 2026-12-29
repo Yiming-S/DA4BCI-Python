@@ -99,8 +99,8 @@ def adapt(method, a, b, y, size=None):
     control = {}
     if method == "m3d":
         control["source_labels"] = y
-    if method == "mida_inv":
-        control["max"] = False
+    if method.startswith("mida"):
+        control["max"] = method == "mida"  # the package default at the benchmarked commit
     if size:
         control["dim_subspace" if method == "gfk" else "k"] = size
     out = domain_adaptation(a, b, method.split("_")[0], control)

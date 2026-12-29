@@ -68,7 +68,7 @@ def domain_adaptation(source_data, target_data, method="sa", control=None):
         k = control.get("k", 10)
         sigma = control.get("sigma")
         mu = control.get("mu", 0.1)
-        maximize = control.get("max", True)
+        maximize = control.get("max", False)
         return domain_adaptation_mida(source_data, target_data,
                                       k=k, sigma=sigma, mu=mu, maximize=maximize)
 

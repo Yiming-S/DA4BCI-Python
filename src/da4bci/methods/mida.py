@@ -1,4 +1,4 @@
-"""Maximum/Minimum Independence Domain Adaptation (MIDA)."""
+"""Maximum Independence Domain Adaptation (MIDA)."""
 
 import numpy as np
 from da4bci.metrics.kernels import _bandwidth, rbf_kernel
@@ -6,7 +6,7 @@ from da4bci.methods.tca import _leading_vectors, _orient_columns
 
 
 def domain_adaptation_mida(source_data, target_data, k=10, sigma=None, mu=0.1,
-                           maximize=True):
+                           maximize=False):
     """MIDA: HSIC-based domain adaptation.
 
     Parameters
@@ -19,9 +19,10 @@ def domain_adaptation_mida(source_data, target_data, k=10, sigma=None, mu=0.1,
         domain column, so rescale features that are much smaller than 1.
     mu : float, regularization.
     maximize : bool, maximize (True) or minimize (False) domain dependence.
-        Corresponds to R's ``max`` parameter. Set False for the independence
-        objective in Yan et al., Eq. (7), doi:10.1109/TCYB.2016.2633306.
-        The legacy True mode rewards dependence instead.
+        Corresponds to R's ``max`` parameter. The default False is the
+        independence objective in Yan et al., Eq. (7),
+        doi:10.1109/TCYB.2016.2633306. True rewards dependence instead and was
+        the default up to version 0.2.0.
 
     Returns
     -------
