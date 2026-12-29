@@ -11,6 +11,7 @@ from da4bci.methods.art import domain_adaptation_art
 from da4bci.methods.pt import domain_adaptation_pt
 from da4bci.methods.ot import domain_adaptation_ot
 from da4bci.methods.m3d import domain_adaptation_m3d
+from da4bci.methods.lsc import domain_adaptation_lsc
 from da4bci.metrics.kernels import rbf_kernel, sigma_med
 from da4bci.metrics.distance import (
     compute_distance_matrix,
@@ -30,6 +31,7 @@ from da4bci.geometry.spd import (
     compute_geodesic,
 )
 from da4bci.preprocessing.alignment import euclidean_alignment
+from da4bci.preprocessing.recentering import recenter_init, recenter_update
 from da4bci.preprocessing.weights import kmm_weights
 from da4bci.preprocessing.label_shift import label_shift_em
 from da4bci.detection.page_hinkley import ph_init, ph_update
@@ -56,6 +58,7 @@ __all__ = [
     "domain_adaptation_pt",
     "domain_adaptation_ot",
     "domain_adaptation_m3d",
+    "domain_adaptation_lsc",
     # Metrics
     "rbf_kernel",
     "sigma_med",
@@ -75,6 +78,8 @@ __all__ = [
     "compute_geodesic",
     # Preprocessing
     "euclidean_alignment",
+    "recenter_init",
+    "recenter_update",
     "kmm_weights",
     "label_shift_em",
     # Drift detection

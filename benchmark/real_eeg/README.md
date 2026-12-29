@@ -81,6 +81,25 @@ balanced accuracy and, for the main experiment, the AUC of each participant and
 condition. `gain_*.csv` are pooled contrasts with confidence intervals. The paper is
 `paper/main.tex`; `tables.py` writes its tables and every number quoted in the text.
 
+## Methods added after the paper
+
+LSC and online recentering were added to the package later. The paper does not cover them. Both were
+designed on BNCI2014_001, BNCI2014_004 and Zhou2016. The other six datasets were used once, to test a plan written in
+the scripts beforehand. Values are pooled differences in balanced accuracy, in percentage points.
+
+- `lsc.py`: with an 80:20 target, LSC minus centering was +0.02 and +0.07 across sessions and +0.01 and 0.00 across
+  participants (CSP and tangent space features). None was significant. A later look at the same data suggests why. LSC
+  gained 3.0 points (95% interval 1.8 to 4.1) across sessions for the 10 of 201 participants whom centering decoded
+  above 80%, and nothing for the others. Class proportions cannot be estimated without labels when the classes overlap
+  strongly.
+- `online.py`: online Riemannian recentering minus no adaptation was +3.8 and +3.4 across sessions and +2.7 and +2.9
+  across participants, all significant after Holm's correction. The difference from batch recentering, which
+  needs the complete target session, was between 0.0 and +0.5 points and not significant. It used a starting weight of
+  5 trials and a smallest step of 0.05.
+
+`lsc.csv` and `online.csv` hold the pooled contrasts, and `lsc_participants.csv.gz` and `online_participants.csv.gz` the
+participant means. In `online_participants.csv.gz` the endings are the starting weight and the smallest step.
+
 ## Running it
 
 ```sh
@@ -89,6 +108,8 @@ python run.py session main Zhou2016 1 --data DATA --output RESULTS
 python m3d_blocks.py DATA TABLES/m3d_blocks.csv 8
 python gfk_pca.py DATA TABLES/gfk_pca.csv 8
 python timing.py TABLES/timing.csv             # on an idle machine
+python lsc.py run DATA LSC && python lsc.py table LSC TABLES/lsc.csv
+python online.py run DATA ONLINE && python online.py table ONLINE TABLES/online.csv
 python analyze.py RESULTS TABLES
 python figures.py TABLES paper/figures
 python tables.py TABLES DATA results/environment.json paper

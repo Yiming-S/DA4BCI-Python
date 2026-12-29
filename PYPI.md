@@ -1,6 +1,6 @@
 # DA4BCI
 
-Compare ten domain adaptation methods for EEG features across recording sessions or participants. The package accepts two numeric matrices with one trial per row and the same features in the same order. The two recordings can contain different numbers of trials.
+Compare eleven domain adaptation methods for EEG features across recording sessions or participants. The package accepts two numeric matrices with one trial per row and the same features in the same order. The two recordings can contain different numbers of trials.
 
 ## Installation
 

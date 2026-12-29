@@ -17,7 +17,7 @@ print(distance_summary(a, b, sigma=sigma_med(a, b), include=["MMD", "Energy"]))
 
 ## Controls accepted by the [dispatcher](../src/da4bci/methods/__init__.py)
 
-The last column applies to both outputs. Pass the keys below in the `control` dictionary. Only M3D requires source class labels. None requires target labels.
+The last column applies to both outputs. Pass the keys below in the `control` dictionary. Only M3D and LSC require source class labels. None requires target labels.
 
 | Method | Defaults | Use | Output columns |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ The last column applies to both outputs. Pass the keys below in the `control` di
 | `art` | None | Transport shrinkage covariance estimates. | p |
 | `ot` | `eps=None, maxit=1000, tol=1e-7, cost="sqeuclidean"` | Choose entropic regularization, iteration limit, tolerance and cost. The other cost is `"euclidean"`. | p |
 | `m3d` | `source_labels` required | Supply one class per source trial. See below for the two stages. | final projection size, at most n |
+| `lsc` | `source_labels` required, `prior_strength=10, maxit=500, tol=1e-6` | Supply one class per source trial, at least three trials per class. See below. | p |
 
 ### Kernel bandwidth
 
@@ -56,6 +57,48 @@ print(model["weighted_source_data"].shape, model["target_data"].shape)
 - `stage1` defaults to `{"method": "tca", "control": {}}`, with automatic component count and bandwidth. The component count uses standardized pooled PCA with `expl_var=0.90` and `max_dim=30`. When stage 2 is SA, the automatic count is also at most the number of trials in the smaller domain minus one, because SA cannot keep more. If you set `k` yourself, keep it within that limit.
 - `stage2` defaults to `{"method": "sa", "control": {}}`. Its `k` controls SA and defaults to the first stage's k. SA then only standardizes each domain and rotates the components. A smaller k can discard class information, because TCA components have equal variance. Its `control["dim_subspace"]` sets the final projection size and defaults to the smaller of the first stage's k and `max_dim`, capped at n.
 - The remaining defaults are `l_iter=10`, `lambda_ridge=0.01`, `eta_kernel=0.1` and `label_offset=0`. See the [implementation](../src/da4bci/methods/m3d.py) for the iterative update.
+
+### LSC
+
+Subtracting the target mean also removes part of the class difference when one class is more frequent in the target than in the source. LSC estimates the target class proportions from the unlabeled target trials and removes only the rest of the mean.
+
+```python
+fit = domain_adaptation(source, target, "lsc", {"source_labels": labels})
+print(fit["classes"], fit["target_priors"], fit["converged"])
+```
+
+- `prior_strength` is the weight, in trials, of the assumption that the target has the class proportions of the source. Large values give ordinary centering.
+- The proportions can only be estimated when the classes are well separated. Otherwise `target_priors` stays near the source proportions and the result is close to ordinary centering.
+- LSC only translates the two domains. With two classes, a linear classifier changes its threshold and not its area under the ROC curve.
+
+## Online recentering
+
+`recenter_init()` starts a state and `recenter_update(state, x)` handles one target trial. The update uses only the current and earlier trials. It moves the reference toward the trial, then recenters the trial.
+
+```python
+from da4bci import recenter_init, recenter_update
+
+trials = rng.normal(size=(20, 4, 100))  # trials x channels x samples
+state = recenter_init()
+for trial in trials:
+    step = recenter_update(state, trial @ trial.T / trial.shape[1])
+    state = step["state"]
+    aligned_covariance = step["output"]
+    aligned_trial = step["transform"] @ trial
+```
+
+| Argument | Default | Use |
+| --- | --- | --- |
+| `reference` | `None` | Starting reference. None starts from the first trial, whose output is then zero or the identity matrix. |
+| `weight` | 1 with a reference | Number of trials that the starting reference counts for. |
+| `rate` | 0 | Smallest step, from 0 to 1. With 0 the reference is the mean of all trials so far. A larger value follows a drift. |
+| `metric` | `"riemann"` | Mean of covariance matrices. `"euclid"` is the online form of `euclidean_alignment()`. |
+
+- A feature vector `x` becomes `x - reference`. A covariance matrix `C` becomes `W C W`, where `W` is the inverse square root of the reference. The result has the key `transform` for `W`.
+- Recenter the source with its complete mean before you train the classifier. Scale the source and target covariance matrices in the same way.
+- Riemannian recentering follows Generic Recentering in [Kumar et al. (2024)](https://doi.org/10.1093/pnasnexus/pgae076).
+- `weight=5` and `rate=0.05` worked well in the [real EEG benchmark](../benchmark/real_eeg/README.md), where online recentering was as accurate as recentering with the complete session. Other settings differed little.
+- Like other forms of centering, it assumes that the classes are about equally frequent.
 
 ## Distance measures
 

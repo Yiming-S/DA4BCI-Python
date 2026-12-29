@@ -94,11 +94,30 @@ python examples/eeg/tutorial.py
 
 The example uses an entire unlabeled target run during adaptation. For online use, restrict adaptation to observations available when making each prediction.
 
+### Decode trials as they arrive
+
+`recenter_update()` recenters one trial at a time from the current and earlier trials, without labels. It accepts a feature vector or a trial covariance matrix.
+
+```python
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from da4bci import recenter_init, recenter_update
+
+labels = np.arange(len(source)) % 2  # replace with the source labels
+decoder = LinearDiscriminantAnalysis().fit(source - source.mean(axis=0), labels)
+state = recenter_init(reference=source.mean(axis=0), weight=5, rate=0.05)
+for trial in target:
+    step = recenter_update(state, trial)
+    state = step["state"]
+    prediction = decoder.predict(step["output"][None])
+```
+
+The [parameter guide](docs/parameters.md#online-recentering) shows the same for covariance matrices.
+
 ## Methods
 
 [Choose a method by shift type and available labels](https://github.com/Yiming-S/DA4BCI/blob/main/ALGORITHM_SELECTION_GUIDE.md) · [Python parameters](docs/parameters.md)
 
-Call `domain_adaptation()` with the argument shown below. Here `p` is the input feature count. The output column count applies to both matrices. None of the ten methods requires target class labels.
+Call `domain_adaptation()` with the argument shown below. Here `p` is the input feature count. The output column count applies to both matrices. None of the eleven methods requires target class labels.
 
 | Method | Argument | When to use it | Source labels | Target transformed | Columns |
 | --- | --- | --- | --- | --- | --- |
@@ -112,8 +131,10 @@ Call `domain_adaptation()` with the argument shown below. Here `p` is the input 
 | Aligned Riemannian Transport | `art` | Transport shrinkage covariance estimates | No | No | p |
 | Optimal Transport | `ot` | Map observations via a transport plan | No | No | p |
 | Multi-step adaptation | `m3d` | Refine alignment using class structure | Yes | Yes | Final projection size |
+| Label-shift centering | `lsc` | Remove a mean shift when the target has other class proportions | Yes | Yes | p |
 
-- M3D takes `control = {"source_labels": y}` with one label per source observation.
+- M3D and LSC take `control = {"source_labels": y}` with one label per source observation.
+- LSC only helps when the classes are well separated. On six EEG datasets not used to design it, LSC gained about 3 points of balanced accuracy over centering across sessions for participants decoded above 80%, with an 80:20 target. For most participants it gave the same accuracy as centering ([benchmark](benchmark/real_eeg/README.md)).
 - MIDA penalizes dependence on the domain by default. To reward it instead, use `control = {"max": True}`, the default up to version 0.2.0.
 - For OT, check `converged` and `residual` before using the output. The selected regularization is returned as `epsilon`.
 
@@ -134,7 +155,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
 
-The [benchmark guide](benchmark/README.md) describes the data, settings, limitations and results for all ten methods.
+The [benchmark guide](benchmark/README.md) describes the data, settings, limitations and results for ten of the methods. It does not include LSC.
 
 Report issues with a minimal simulated example, input dimensions and package versions in [GitHub Issues](https://github.com/Yiming-S/DA4BCI-Python/issues).
 

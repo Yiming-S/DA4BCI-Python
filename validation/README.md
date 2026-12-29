@@ -12,7 +12,7 @@ The script prints SHA-256 hashes of the EDF inputs, installs the local R package
 
 Trial identifiers, labels, counts, dimensions and predictions must match exactly. The absolute tolerance is 1e-10 for 630 feature values and 1e-7 for the output matrices, MMD, energy distance, accuracy and classifier scores. Each comparison covers 120 predictions across two targets and four conditions (baseline, CORAL, SA and PT). See `checks.csv` and the individual results under `edf/` and `csv/`. The 120 predictions reuse 30 target trials.
 
-## All ten methods on shared features
+## All eleven methods on shared features
 
 With local clones of both repositories and their dependencies installed, run this
 command from the Python repository. It uses this checkout's Python source and
@@ -38,22 +38,27 @@ repository. This option needs MNE-Python. The script does not download data.
 - The two processes read the same little-endian doubles. Each case records
   an input hash. The script checks the input round trip exactly. It compares
   every source and target output without rotating, rescaling or flipping
-  any columns. All ten methods run through the public dispatcher.
+  any columns. All eleven methods run through the public dispatcher.
 - The output matrices are checked at package defaults for all methods, with
-  source labels supplied for M3D. OT must converge with the automatic epsilon.
-  A second run overrides six methods while keeping the other four unchanged.
+  source labels supplied for M3D and LSC. OT must converge with the automatic epsilon.
+  A second run overrides seven methods while keeping the other four unchanged.
   In this run SA, TCA, MIDA, GFK and M3D use three components or subspace dimensions.
   TCA and MIDA use the input median bandwidth, with MIDA in the
   dependence-minimizing mode. M3D applies TCA and SA, then three refinement
   iterations. OT uses squared Euclidean cost, epsilon equal to one quarter
   of the squared bandwidth, tolerance 1e-9 and at most 5,000 iterations.
+  LSC uses a prior strength of 5, tolerance 1e-8 and at most 200 iterations.
   Both OT calls must converge. Other controls use package defaults.
 - The seven summary metrics are compared on the inputs and on each pair
   of outputs. A shared input bandwidth keeps the two calls comparable.
   Distances across representations with different dimensions or scales
   should not be used to rank classifiers. Additional checks include the
   three-dimensional geodesic distance, GFK kernel, OT plan, PT transform,
-  PT covariance identity, CORAL covariance gap and `evaluate_shift()`.
+  PT covariance identity, CORAL covariance gap, LSC class proportions and
+  `evaluate_shift()`.
+- Online recentering processes the target rows one at a time as feature vectors.
+  It also processes covariance matrices of blocks of ten rows, plus the identity
+  matrix, with the Riemannian and the Euclidean metric. Every output and the final reference are compared.
 
 The report includes `cases.csv` and `parity.csv`. A shape mismatch,
 nonfinite result, or maximum absolute difference above 1e-7 fails the run.
