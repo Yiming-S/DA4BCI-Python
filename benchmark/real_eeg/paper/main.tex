@@ -25,19 +25,22 @@
 \maketitle
 
 \begin{abstract}
-Unsupervised domain adaptation promises brain--computer interface decoders that transfer across sessions and people without new
-labels, but most methods have been tested on few datasets and against few baselines. We compared the ten feature-level
-methods of the open-source package DA4BCI-Python, with default settings, on nine public motor imagery datasets. Two of the datasets
-contain recordings twice; after excluding the \Nexcluded{} participants concerned, \Nparticipants{} remained. Each method was run across sessions, across
-participants and in a control without any shift, with common spatial pattern (CSP) and tangent space features. Across sessions, parallel
-transport and Riemannian transport raised balanced accuracy by about three \pp, for example \val{gain.session.raw.csp.art} (95\%
+Unsupervised domain adaptation promises brain--computer interface decoders that transfer across sessions and people
+without new labels, but most methods have been tested on few datasets and against few baselines. We compared the ten
+feature-level methods of the open-source package DA4BCI-Python, with default settings, on nine public motor imagery
+datasets. Two of the datasets contain duplicate recordings; we excluded the \Nexcluded{} affected participants and
+analyzed the remaining \Nparticipants{}. Each method was tested across sessions, across participants and in a control
+without any shift, with common spatial pattern (CSP) and tangent space features. Across sessions, parallel transport and
+Riemannian transport raised balanced accuracy by about three \pp, for example \val{gain.session.raw.csp.art} (95\%
 confidence interval) for Riemannian transport with CSP features. Subtracting the mean of each domain gave the same gain
-(\val{gain.session.raw.csp.center}). Across participants the gains were similar in size but not significant after correction for multiple
-comparisons. Once the domains had been centered or their covariance matrices aligned, no method added a significant gain. No method
-significantly raised the area under the ROC curve either, so the gains came mainly from correcting the decision threshold. Several methods lost accuracy when there
-was no shift, up to \val{gain.split.raw.ts.rd} for the rotation of principal axes. Choosing the method by the smallest distance between
-the adapted domains did not beat centering. We recommend centering or covariance alignment as the default, and that studies of new
-adaptation methods report a centering baseline, a threshold-free measure and a no-shift control, and check their data for copied recordings.
+(\val{gain.session.raw.csp.center}). Across participants, the gains were similar in size but not significant after
+correction for multiple comparisons. Once the domains had been centered or their covariance matrices aligned, no method
+added a significant gain. No method significantly raised the area under the ROC curve either, so the gains came mainly
+from correcting the decision threshold. When there was no shift, several methods lost accuracy; the largest change was
+\val{gain.split.raw.ts.rd} for the rotation of principal axes. Choosing the method with the smallest distance between
+the adapted domains did not beat centering. We recommend centering or covariance alignment as the default. Studies of new
+adaptation methods should report a centering baseline, a threshold-free measure and a no-shift control, and should check
+their data for duplicate recordings.
 \end{abstract}
 
 \noindent\textbf{Keywords:} brain--computer interface, domain adaptation, EEG, motor imagery, benchmark,
@@ -51,34 +54,34 @@ because the distribution of the EEG features changes between recordings and betw
 Unsupervised domain adaptation addresses this loss without new labels. It uses labeled data from a source domain and
 unlabeled data from the target domain, and transforms the features so that the two domains become more similar.
 
-Many such methods exist~\cite{wu2022}. Subspace alignment~\cite{fernando2013}, correlation
-alignment~\cite{sun2016}, transfer component analysis~\cite{pan2011}, maximum independence domain
-adaptation~\cite{yan2018}, the geodesic flow kernel~\cite{gong2012} and optimal transport~\cite{courty2017} were
+Many such methods exist~\cite{wu2022}. Subspace alignment (SA)~\cite{fernando2013}, correlation alignment
+(CORAL)~\cite{sun2016}, transfer component analysis (TCA)~\cite{pan2011}, maximum independence domain adaptation
+(MIDA)~\cite{yan2018}, the geodesic flow kernel (GFK)~\cite{gong2012} and optimal transport (OT)~\cite{courty2017} were
 developed for general feature vectors. Others use the geometry of covariance matrices, such as Euclidean
-alignment~\cite{he2020}, Riemannian recentering~\cite{zanini2018} and parallel transport~\cite{yair2019}. A user who
-wants to choose among them finds little direct evidence. New methods are usually tested on one or two datasets, with a
-preprocessing pipeline and a set of competitors chosen for that paper.
+alignment~\cite{he2020}, Riemannian recentering~\cite{zanini2018} and parallel transport (PT)~\cite{yair2019}. A user who
+wants to choose among them finds little direct evidence, because new methods are usually tested on one or two datasets,
+with a preprocessing pipeline and a set of competitors chosen for that paper.
 
-Existing comparisons cover parts of the question. The benchmark of the Mother of All BCI Benchmarks (MOABB) compares
-decoding pipelines within sessions on 36 datasets~\cite{chevallier2024}. SKADA-Bench compares 20 shallow adaptation
-methods on several kinds of data, with one EEG dataset of nine participants~\cite{lalou2025}. Lan et al.\ compared
-adaptation methods for emotion recognition on two datasets~\cite{lan2019}. Euclidean alignment has been studied in
-depth for deep networks~\cite{junqueira2024}, covariance alignment methods have been compared for regression across
-recording sites~\cite{mellot2023}, Riemannian Procrustes analysis and tangent space alignment have been compared on six
-motor imagery datasets~\cite{nilsson2026}, and three alignment methods have been compared for visual
-attention~\cite{ahmed2026}. We know of no study that runs the general feature-level methods under one protocol on many
-motor imagery datasets, both across sessions and across participants, and that separates the effect of a method from the
-effect of simply removing the mean difference between domains.
+Existing comparisons cover parts of the question. The Mother of All BCI Benchmarks (MOABB) compares decoding pipelines
+within sessions on 36 datasets~\cite{chevallier2024}. SKADA-Bench compares 20 shallow adaptation methods on several kinds
+of data, but its only EEG dataset has nine participants~\cite{lalou2025}. Lan et al.\ compared adaptation methods for
+emotion recognition on two datasets~\cite{lan2019}. Other studies have examined Euclidean alignment with deep networks in
+depth~\cite{junqueira2024}, compared covariance alignment methods for regression across recording
+sites~\cite{mellot2023}, compared Riemannian Procrustes analysis and tangent space alignment on six motor imagery
+datasets~\cite{nilsson2026}, and compared three alignment methods for visual attention~\cite{ahmed2026}. We know of no
+study that runs the general feature-level methods under one protocol on many motor imagery datasets, both across sessions
+and across participants, and that separates the effect of a method from that of simply removing the mean difference
+between domains.
 
-This paper provides such a benchmark. It uses DA4BCI-Python~\cite{da4bcipy}, an open-source package that puts ten
-adaptation methods and seven distribution distances behind one interface. We ask four questions.
+This paper provides such a benchmark. It uses DA4BCI-Python~\cite{da4bcipy}, an open-source package that offers ten
+adaptation methods and seven distribution distances through one interface. We ask four questions.
 \begin{enumerate}
 \item Which methods improve decoding across sessions and across participants, compared with no adaptation?
-\item How much of the improvement remains when the comparison is with centering each domain, or when the covariance
-matrices were aligned beforehand?
+\item How much of this improvement remains when the methods are compared with centering each domain, or when the
+covariance matrices have been aligned beforehand?
 \item What does adaptation cost when there is no shift, when few target trials are available, or when the target
 classes are unbalanced?
-\item Do the distances computed without target labels indicate which method will decode best?
+\item Do distances computed without target labels indicate which method will decode best?
 \end{enumerate}
 
 \section{Methods}
@@ -86,57 +89,62 @@ classes are unbalanced?
 \subsection{Datasets}
 
 We used nine public datasets with two or more recording sessions per participant (Table~\ref{tab:data}). Together they
-contain \Nall{} participants, of whom we analyzed \Nparticipants{} (Section~\ref{sec:copies}). Eight contrast left- and right-hand imagery. Ma2020 contrasts imagery of the
-right hand and the right elbow; its fifteen blocks were recorded on three days, and we treated each day as a session.
-Several datasets were recorded online with feedback, and their sessions therefore include learning by the participant.
+contain \Nall{} participants, of whom we analyzed \Nparticipants{} (Section~\ref{sec:copies}). Eight datasets contrast
+imagery of the left and the right hand. Ma2020 contrasts imagery of the right hand and the right elbow; its fifteen
+blocks were recorded on three days, and we treated each day as a session. Several datasets were recorded online with
+feedback, so their sessions also include learning by the participant.
 
 \input{table_datasets.tex}
 
 All trials were band-pass filtered to 8--35~Hz, cut to the first three seconds of imagery and resampled to 128~Hz.
-Datasets with more than 22 named electrodes were reduced to the electrodes over the motor area that they contain, out of
-21 positions (rows FC, C and CP, columns 5 to 6). Zhou2020 is distributed without electrode names, so we kept all its channels.
-The Ma2022 release contains trials that its authors had already filtered to 0.5--40~Hz and screened for artifacts. We rejected no
-further trials. Each trial was represented by its spatial covariance matrix, to which we added shrinkage of 0.1\%
-towards a scaled identity. Six datasets were read with MOABB~\cite{jayaram2018}, and Ma2020 and Yang2025 with
-MNE-Python~\cite{gramfort2013}. Ma2022 was read with our own code, because nine of its files have an incomplete header that
-general readers reject.
+For datasets with more than 22 named electrodes, we kept only the electrodes at 21 positions over the motor area (rows
+FC, C and CP, columns 5 to 6), as far as each dataset contains them. Zhou2020 is distributed without electrode names, so
+we kept all of its channels. The Ma2022 release contains trials that its authors had already filtered to 0.5--40~Hz and
+screened for artifacts. We rejected no further trials. Each trial was represented by its spatial covariance matrix, to
+which we applied a shrinkage of 0.1\% toward a scaled identity matrix. Six datasets were read with
+MOABB~\cite{jayaram2018}, and Ma2020 and Yang2025 with MNE-Python~\cite{gramfort2013}. Ma2022 was read with our own code,
+because nine of its files have incomplete headers that general readers reject.
 
-\subsection{Copied recordings}\label{sec:copies}
+\subsection{Duplicate recordings}\label{sec:copies}
 
-Public EEG datasets can contain the same trials more than once, which can distort decoding results~\cite{amini2026}. We compared all
-trials of each dataset by the channel correlations and relative channel amplitudes of their covariance matrices. Two recordings were
-taken as copies if at least ten closely matching pairs of trials followed the same order in both, and these were more than half of all close pairs.
-Strong artifacts also make trials alike, but not in a fixed order.
+Public EEG datasets can contain the same trials more than once, which can distort decoding results~\cite{amini2026}. We
+compared all trials within each dataset by the channel correlations and relative channel amplitudes of their covariance
+matrices. Two recordings were considered duplicates if at least ten closely matching pairs of trials followed the same
+order in both, and if these pairs were more than half of all close pairs. Strong artifacts also make trials alike, but
+not in a fixed order.
 
-Seven datasets contained no copies. In Ma2022, nine pairs of sessions share their EEG (Table~\ref{tab:copies} in the appendix). Seven of
-these pairs belong to different participants, and in two pairs about half of the labels differ although the EEG is the same. The published
-files themselves contain the same signals, and the recordings in version 3 of the release are identical to those in version 1, which we
-used. In Stieger2021, one session of participant 33 contains the same runs twice.
+We found no duplicates in seven datasets. In Ma2022, nine pairs of sessions share the same EEG (Table~\ref{tab:copies} in
+the appendix). Seven of these pairs belong to different participants, and in two pairs about half of the labels differ
+although the EEG is the same. The duplicates are present in the published files themselves, and the recordings in
+version 3 of the release are identical to those in version 1, which we used. In Stieger2021, one session of
+participant 33 contains the same runs twice.
 
-The releases do not show which participant or which labels belong to a copied recording. We therefore excluded every participant with such
-a recording, \Nexcluded{} in total, both as targets and as sources. We found the copies after a first run with all \Nall{} participants,
-so this rule was set after we had seen results. Section~\ref{sec:sensitivity} compares the two runs.
+The releases do not show to which participant, or to which labels, a duplicate recording belongs. We therefore excluded
+every participant with such a recording, \Nexcluded{} in total, both as targets and as sources. We found the duplicates
+after a first run with all \Nall{} participants, so this rule was set after we had seen results.
+Section~\ref{sec:sensitivity} compares the two runs.
 
 \subsection{Adaptation problems}
 
-Three kinds of problem were defined. In every one, the source has labels and the target labels were used only to score
-the predictions.
+We defined three kinds of adaptation problem. In each of them, the source has labels, and the target labels were used
+only to score the predictions.
 
 \begin{description}
 \item[Cross-session.] The source is a participant's first session. Each later session is a separate target.
-\item[Cross-participant.] The source is the pooled first session of all other participants in the dataset, limited to
-1000 trials with equal shares per participant and class. The target is the first session of the remaining
+\item[Cross-participant.] The source consists of the pooled first sessions of all other participants in the dataset,
+limited to 1000 trials with equal shares per participant and class. The target is the first session of the remaining
 participant. Zhou2020 was left out because its unnamed channels differ between participants.
 \item[No shift.] The first session was split at random into two halves with equal class proportions. One half is the
-source and the other is the target. The two distributions are the same, so any loss is a cost of adapting.
+source and the other is the target. Both have the same distribution, so any loss is a cost of adaptation.
 \end{description}
 
 \subsection{Features and input conditions}
 
-Two feature types were compared. The first is the log variance of six common spatial pattern (CSP)
-components~\cite{blankertz2008}, or three for BNCI2014\_004, which has three channels. The second is the tangent space vector of the covariance matrix at the Riemannian mean
-of the source trials~\cite{barachant2012}. Spatial filters and the tangent point were fitted on source trials only. All
-features were then standardized with the source mean and standard deviation, so every method received the same input.
+We compared two types of features. The first is the log variance of six common spatial pattern (CSP)
+components~\cite{blankertz2008}, or of three for BNCI2014\_004, which has only three channels. The second is the tangent
+space vector of the covariance matrix at the Riemannian mean of the source trials~\cite{barachant2012}. The spatial
+filters and the tangent point were fitted on source trials only. All features were then standardized with the source mean
+and standard deviation, so every method received the same input.
 
 Each method was run under four input conditions.
 \begin{description}
@@ -144,110 +152,120 @@ Each method was run under four input conditions.
 \item[Centered.] The mean feature vector of each domain was subtracted before the method was applied.
 \item[Euclidean alignment (EA).] The covariance matrices of each participant and session were whitened with their
 arithmetic mean~\cite{he2020} before feature extraction.
-\item[Riemannian alignment (RA).] The same step with the Riemannian mean~\cite{zanini2018}.
+\item[Riemannian alignment (RA).] The same whitening was applied with the Riemannian mean~\cite{zanini2018}.
 \end{description}
-The raw condition measures what a method does alone. The other three show what it adds when the first-order shift has
-already been removed.
+The raw condition shows what a method does on its own. The other three show what it adds once the first-order shift has
+been removed.
 
 \subsection{Adaptation methods}
 
-Table~\ref{tab:methods} lists the methods in \pkg. All were run with the package defaults, without tuning, because
-labels for tuning are not available in this setting. Maximum independence domain adaptation (MIDA) has two modes in the package. In the
-tested version, the default \texttt{max=True} rewards dependence on the domain, and \texttt{max=False} penalizes it, which is the objective of the original
-paper~\cite{yan2018}. We ran both, which gives eleven package configurations. TCA, MIDA and the first stage of M3D use
-the median distance between trials as the kernel bandwidth.
+Table~\ref{tab:methods} lists the methods in \pkg. Seven of them were introduced above. The other three are Riemannian
+distance alignment (RD), aligned Riemannian transport (ART) and manifold-based multi-step domain adaptation (M3D). All
+methods were run with the package defaults and without tuning, because labels for tuning are not available in this
+setting. MIDA has two modes in the package. In the tested version, the default \texttt{max=True} rewards dependence on
+the domain, whereas \texttt{max=False} penalizes it, which is the objective of the original paper~\cite{yan2018}. We ran
+both modes, which gives eleven package configurations. TCA, MIDA and the first stage of M3D use the median distance
+between trials as the kernel bandwidth.
 
 \input{table_methods.tex}
 
-Three references were computed in the same way: no adaptation; centering, which subtracts each domain's mean feature
-vector; and domain z-scoring, which also divides each feature by its standard deviation within the domain. We also report five-fold
-cross-validation inside the target session. It uses target labels and shows what a decoder trained on that session
-reaches.
+We computed three references in the same way: no adaptation; centering, which subtracts each domain's mean feature
+vector; and domain z-scoring, which also divides each feature by its standard deviation within the domain. We also report
+five-fold cross-validation inside the target session. It uses target labels and shows what a decoder trained on that
+session can reach.
 
 Classification used linear discriminant analysis with analytic covariance
 shrinkage~\cite{ledoit2004,blankertz2011}. Logistic regression was run as a sensitivity analysis.
 
 \subsection{Distribution distances}
 
-After each adaptation we computed five of the package's distances between the adapted source and target features: maximum
-mean discrepancy (MMD)~\cite{gretton2012} with the median bandwidth, energy distance~\cite{szekely2013}, the 1-Wasserstein
-distance, the proxy $\mathcal{A}$-distance (PAD)~\cite{bendavid2010} and the Mahalanobis distance between the domain
-means. Of the other two, squared MMD ranks methods identically to MMD, and the geodesic distance compares the subspaces
-spanned by the two domains. The latter is zero whenever both domains have more trials than features, so it cannot rank methods here. Methods return features in different units,
-and each column was therefore divided by its pooled standard deviation first. No distance uses class labels.
+After each adaptation, we computed five of the package's seven distances between the adapted source and target features:
+maximum mean discrepancy (MMD)~\cite{gretton2012} with the median bandwidth, energy distance~\cite{szekely2013}, the
+1-Wasserstein distance, the proxy $\mathcal{A}$-distance (PAD)~\cite{bendavid2010} and the Mahalanobis distance between
+the domain means. We left out the other two. Squared MMD ranks the methods exactly as MMD does. The geodesic distance
+compares the subspaces spanned by the two domains; it is zero whenever both domains have more trials than features, so it
+cannot rank the methods here. Because the methods return features in different units, each feature was first divided by
+its pooled standard deviation. None of the distances uses class labels.
 
-For each target we computed the Spearman correlation, over the eleven configurations and no adaptation, between distance and
-accuracy. A useful distance has a negative correlation. We also used each distance as a selection rule: for each
-target, take the configuration with the smallest distance. The rule was compared with a fixed choice, the method with the
-highest mean accuracy on the \emph{other} datasets, and with an oracle that picks the best method for each target after seeing its labels.
+For each target, we computed the Spearman correlation between distance and accuracy over the eleven configurations and no
+adaptation. A useful distance has a negative correlation. We also used each distance as a selection rule: for each
+target, choose the configuration with the smallest distance. We compared this rule with a fixed choice, the method with
+the highest mean accuracy on the \emph{other} datasets, and with an oracle that picks the best method for each target
+after seeing its labels.
 
 \subsection{Sensitivity analyses}
 
-We varied the number of components of SA, TCA, MIDA and GFK (2, 5, 10, 20 and 40, up to the number of features). To imitate use during a session, the
-target was split into consecutive blocks of 10, 20 or 40 trials and each block was adapted on its own. Sessions with fewer than two blocks were left out. To test
-the effect of class balance, the target was subsampled to an 80:20 class ratio and, for reference, to the same number
-of trials at a 50:50 ratio.
+We varied the number of components of SA, TCA, MIDA and GFK (2, 5, 10, 20 and 40, up to the number of features). To
+imitate use during a session, we split the target into consecutive blocks of 10, 20 or 40 trials and adapted each block
+on its own. Sessions with fewer than two blocks were left out. To test the effect of class balance, we subsampled the
+target to an 80:20 class ratio and, for reference, to the same number of trials at a 50:50 ratio.
 
 \subsection{Statistical analysis}
 
 The outcome is balanced accuracy. The participant is the statistical unit: accuracy was first averaged over the targets
-of a participant. For each contrast we computed the mean paired difference and its variance in every dataset, and
+of each participant. For each contrast, we computed the mean paired difference and its variance in every dataset. We then
 pooled the dataset means with a random-effects model, using restricted maximum likelihood for the between-dataset
-variance and Hartung--Knapp confidence intervals~\cite{inthout2014}. $P$ values for the eleven package configurations were
-corrected with Holm's method within each combination of problem, input condition and feature type. We report 95\%
+variance and Hartung--Knapp confidence intervals~\cite{inthout2014}. $P$ values for the eleven package configurations
+were corrected with Holm's method within each combination of problem, input condition and feature type. We report 95\%
 confidence intervals, which are not corrected for multiplicity.
 
 We fixed the datasets, problems, methods, primary outcome and primary contrast in writing before the full run. A pilot on
-one participant of Zhou2016 came first. After seeing it we added the centered condition and the no-shift problem. That participant is
-included in the results, as is one participant of Stieger2021 whose data were used to time the code. The geodesic distance was part of the plan and was dropped for the
-reason given above. The direct comparisons of covariance alignment and of the selection rules with centering, and the additional tests of M3D and GFK, were
-added after we had seen the results, and so was the exclusion of participants with copied recordings.
+one participant of Zhou2016 came first, and after seeing it we added the centered condition and the no-shift problem.
+That participant is included in the results, as is one participant of Stieger2021 whose data were used to time the code.
+The geodesic distance was part of the plan but was dropped for the reason given above. Three changes were made after we had
+seen the results: we added the direct comparisons of covariance alignment and of the selection rules with centering,
+added the tests of M3D and GFK, and excluded the participants with duplicate recordings.
 
 \subsection{Software and use of AI tools}\label{sec:software}
 
 All computations used Python \PythonVersion{} with DA4BCI-Python (commit \texttt{b5bdb40}), scikit-learn
 \SklearnVersion~\cite{pedregosa2011} and pyRiemann \PyriemannVersion{} on one workstation. The commit contains
-corrections made after the archived version 0.2.0: CORAL now uses the symmetric square roots, the axis directions in RD are matched
-between domains, and the kernel bandwidths and the M3D component count follow the data by default. Results from version 0.2.0 will therefore
-differ. We repeated all 154 tasks of the three smallest datasets on a second computer with other library versions. Of the accuracies, 99.4\% were
-identical and the mean absolute difference was 0.01 \pp. Most of the differences occurred in RD, where they reached 11 \pp{} for a single target.
-The tested methods are part of version 0.3.0 of the package, with the two later changes described in Section~\ref{sec:recommendations}. That version
-also contains an eleventh method, label-shift centering, and functions for online recentering, which this paper does not cover.
+corrections made after the archived version 0.2.0: CORAL now uses the symmetric square roots, the axis directions in RD
+are matched between domains, and the kernel bandwidths and the M3D component count follow the data by default. Results
+from version 0.2.0 will therefore differ. We repeated all 154 tasks of the three smallest datasets on a second computer
+with different library versions. Of the accuracies, 99.4\% were identical, and the mean absolute difference was
+0.01 \pp. Most of the differences occurred in RD, where they reached 11 \pp{} for a single target. The tested methods are
+part of version 0.3.0 of the package, with the two later changes described in Section~\ref{sec:recommendations}. That
+version also contains an eleventh method, label-shift centering, and functions for online recentering, which this paper
+does not cover.
 
-Claude Code (Anthropic) was used to write the benchmark code, run the analyses, prepare the figures and draft the text. The author
-is responsible for the design, the results, the references and the final manuscript.
+Claude Code (Anthropic) was used to write the benchmark code, run the analyses, prepare the figures, and draft and edit
+the text. The author is responsible for the design, the results, the references and the final manuscript.
 
 \section{Results}
 
-All fits succeeded and no method returned non-finite values. Entropic optimal transport stopped at its limit of 1000
+All fits succeeded, and no method returned non-finite values. Entropic optimal transport stopped at its limit of 1000
 iterations before reaching the package's tolerance in \val{ot.session.csp}\% of the cross-session problems with CSP
-features and \val{ot.session.ts}\% with tangent space features. Those solutions were kept.
+features and in \val{ot.session.ts}\% of those with tangent space features. We kept these solutions.
 
 \subsection{Gain over no adaptation}
 
 Without adaptation, mean accuracy across sessions was \val{acc.session.raw.csp.none}\% with CSP features and
 \val{acc.session.raw.ts.none}\% with tangent space features. Cross-validation inside the target session reached
-\val{acc.session.raw.csp.within}\% and \val{acc.session.raw.ts.within}\%. The gap that adaptation could try to close was therefore about
-five to eight \pp.
+\val{acc.session.raw.csp.within}\% and \val{acc.session.raw.ts.within}\%, respectively. The gap that adaptation could try
+to close was therefore about five to eight \pp.
 
-Figure~\ref{fig:gain} and Table~\ref{tab:gain} show how much each method recovered. Across sessions, four methods gave a significant gain with
-CSP features: ART, PT, SA and OT, all by about three \pp. With tangent space features only PT
+Figure~\ref{fig:gain} and Table~\ref{tab:gain} show the gain of each method. Across sessions, four methods gave a
+significant gain with CSP features: ART, PT, SA and OT, each of about three \pp. With tangent space features, only PT
 (\val{gain.session.raw.ts.pt}) and ART (\val{gain.session.raw.ts.art}) did. CORAL, TCA, GFK, M3D and MIDA with
-\texttt{max=True} gave no significant gain with either feature type. With tangent space features, MIDA did better with \texttt{max=False}
-(\val{gain.session.raw.ts.midainv} against \val{gain.session.raw.ts.mida}). RD had the largest losses.
+\texttt{max=True} gave no significant gain with either feature type. With tangent space features, MIDA did better with
+\texttt{max=False} (\val{gain.session.raw.ts.midainv}) than with \texttt{max=True} (\val{gain.session.raw.ts.mida}). RD
+had the largest losses.
 
-Across participants the pattern was similar and the uncertainty larger. PT, ART and SA gained about three \pp{} with CSP
-features, and PT and ART gained \val{gain.subject.raw.ts.pt} and \val{gain.subject.raw.ts.art} with tangent space features.
-None of these gains was significant after Holm correction. Eight datasets contributed here instead of nine, and the gains varied more between datasets.
+Across participants, the pattern was similar but the uncertainty was larger. PT, ART and SA gained about three \pp{} with
+CSP features, and PT and ART gained \val{gain.subject.raw.ts.pt} and \val{gain.subject.raw.ts.art} with tangent space
+features. None of these gains was significant after Holm correction. Eight datasets contributed here instead of nine, and
+the gains varied more between datasets.
 
-The gains were not shared by everyone. Across sessions with tangent space features, PT lowered the accuracy of
-\val{gain.session.raw.ts.pt.harmed}\% of participants, and MIDA with \texttt{max=True} that of \val{gain.session.raw.ts.mida.harmed}\%.
+Not every participant benefited. Across sessions with tangent space features, PT lowered the accuracy of
+\val{gain.session.raw.ts.pt.harmed}\% of participants, and MIDA with \texttt{max=True} lowered that of
+\val{gain.session.raw.ts.mida.harmed}\%.
 
 \begin{figure}[tb]
 \centering\includegraphics[width=\linewidth]{gain.pdf}
-\caption{Pooled change in balanced accuracy from no adaptation, with 95\% confidence intervals, for raw inputs. The two
-rows above the line are reference steps and not package methods. Filled markers have $P<0.05$, after Holm correction for the package
-methods. Left: the two halves of one session, where nothing shifts.}
+\caption{Pooled change in balanced accuracy relative to no adaptation, with 95\% confidence intervals, for raw inputs. The
+two rows above the line are reference steps, not package methods. Filled markers indicate $P<0.05$, after Holm correction
+for the package methods. Left: source and target are the two halves of one session, so there is no shift.}
 \label{fig:gain}
 \end{figure}
 
@@ -255,195 +273,219 @@ methods. Left: the two halves of one session, where nothing shifts.}
 
 \subsection{Comparison with centering}
 
-Subtracting the mean of each domain, one line of code, raised accuracy by \val{gain.session.raw.csp.center} (CSP) and
-\val{gain.session.raw.ts.center} (tangent space) across sessions, and by \val{gain.subject.raw.csp.center} and
-\val{gain.subject.raw.ts.center} across participants. These gains are about the same as those of the best adaptation methods. Compared
-directly with centering, no package method applied to the raw features was significantly better in any problem. The differences for ART across sessions were
-\val{center.session.raw.csp.art} and \val{center.session.raw.ts.art}. Several methods were
-significantly worse, among them CORAL, TCA, GFK and MIDA with \texttt{max=True}, which all leave the mean difference in place, and OT with tangent space features
+Subtracting the mean of each domain, which takes one line of code, raised accuracy by \val{gain.session.raw.csp.center}
+(CSP) and \val{gain.session.raw.ts.center} (tangent space) across sessions, and by \val{gain.subject.raw.csp.center} and
+\val{gain.subject.raw.ts.center} across participants. These gains are about the same as those of the best adaptation
+methods. In a direct comparison with centering, no package method applied to the raw features was significantly better in
+any problem. The differences for ART across sessions were \val{center.session.raw.csp.art} and
+\val{center.session.raw.ts.art}. Several methods were significantly worse, among them CORAL, TCA, GFK and MIDA with
+\texttt{max=True}, which all leave the mean difference in place, and OT with tangent space features
 (\val{center.session.raw.ts.ot}).
 
-The other input conditions tell the same story (Figure~\ref{fig:conditions}). After centering, Euclidean alignment or
-Riemannian alignment, no method gave a significant gain in any problem. The largest gain over centering was that of GFK across participants with tangent
-space features (\val{gain.subject.centered.ts.gfk}, Holm-corrected $P=\val{gain.subject.centered.ts.gfk.p}$). GFK does not remove the mean difference, so this
-gain appears only when the features are centered first. After Euclidean or Riemannian alignment it was smaller (\val{gain.subject.ea.ts.gfk} and
+The other input conditions lead to the same conclusion (Figure~\ref{fig:conditions}). After centering, Euclidean
+alignment or Riemannian alignment, no method gave a significant gain in any problem. The largest gain over centering was
+that of GFK across participants with tangent space features (\val{gain.subject.centered.ts.gfk}, Holm-corrected
+$P=\val{gain.subject.centered.ts.gfk.p}$). GFK does not remove the mean difference, so this gain appears only when the
+features are centered first. After Euclidean or Riemannian alignment, it was smaller (\val{gain.subject.ea.ts.gfk} and
 \val{gain.subject.ra.ts.gfk}). SA, OT, M3D, CORAL and RD tended to lose accuracy with tangent space features.
 
-The alignments themselves did at least as well as the feature-level methods. Riemannian alignment alone raised accuracy by
-\val{align.session.csp.ra} (CSP) and \val{align.session.ts.ra} (tangent space) across sessions, and by \val{align.subject.csp.ra} and
-\val{align.subject.ts.ra} across participants. Euclidean alignment gave \val{align.subject.csp.ea} and \val{align.subject.ts.ea} across participants.
-Compared directly with centering, the clearest difference was that of Riemannian alignment across participants with tangent space features
-(\val{aligncenter.subject.ts.ra}); with CSP features there was none (\val{aligncenter.subject.csp.ra}). Euclidean alignment was about one point better than centering across participants
-(\val{aligncenter.subject.csp.ea} and \val{aligncenter.subject.ts.ea}), but these intervals include zero, and across sessions it made little difference
+Covariance alignment by itself did at least as well as the feature-level methods. Riemannian alignment raised accuracy by
+\val{align.session.csp.ra} (CSP) and \val{align.session.ts.ra} (tangent space) across sessions, and by
+\val{align.subject.csp.ra} and \val{align.subject.ts.ra} across participants. Euclidean alignment gave
+\val{align.subject.csp.ea} and \val{align.subject.ts.ea} across participants. In a direct comparison with centering, the
+clearest difference was that of Riemannian alignment across participants with tangent space features
+(\val{aligncenter.subject.ts.ra}); with CSP features there was none (\val{aligncenter.subject.csp.ra}). Euclidean
+alignment was about one point better than centering across participants (\val{aligncenter.subject.csp.ea} and
+\val{aligncenter.subject.ts.ea}), but both intervals include zero. Across sessions it made little difference
 (\val{aligncenter.session.csp.ea} and \val{aligncenter.session.ts.ea}).
 
 \begin{figure}[tb]
 \centering\includegraphics[width=\linewidth]{conditions.pdf}
-\caption{Change in balanced accuracy (percentage points) that each method adds to its input condition. The reference in each column is
-the same input without a feature-level method. Cent.: domain means removed from the features. EA, RA: Euclidean and Riemannian
-alignment of the covariance matrices.}
+\caption{Change in balanced accuracy (percentage points) that each method adds to its input condition. The reference in
+each column is the same input without a feature-level method. Cent.: domain means removed from the features. EA, RA:
+Euclidean and Riemannian alignment of the covariance matrices.}
 \label{fig:conditions}
 \end{figure}
 
 \subsection{Threshold or separation?}
 
-A linear classifier can fail on a new domain in two ways. Its threshold can be misplaced, or its direction can be
-wrong. Balanced accuracy reflects both, while the area under the ROC curve (AUC) depends only on the ranking of the trials and therefore on the
-direction. Centering changes only the threshold, so it leaves AUC unchanged.
+A linear classifier can fail on a new domain in two ways: its threshold can be misplaced, or its direction can be wrong.
+Balanced accuracy reflects both, whereas the area under the ROC curve (AUC) depends only on the ranking of the trials and
+therefore on the direction. Centering changes only the threshold, so it leaves AUC unchanged.
 
-No package method raised AUC significantly (Table~\ref{tab:auc}). GFK across participants with tangent space features came closest
-(\val{auc.subject.raw.ts.gfk}, Holm-corrected $P=\val{auc.subject.raw.ts.gfk.p}$). GFK keeps ten principal directions of each domain, but a plain reduction of dimension
-did not have this effect: projecting the centered features on 10 or 20 principal components of the pooled trials changed AUC by
-\val{pca.auc.center.pca10} and \val{pca.auc.center.pca20} relative to centering. For PT and ART the change across sessions was close to
-zero, for example \val{auc.session.raw.csp.art} for ART with CSP features. OT and RD lowered AUC markedly with tangent space
-features. The accuracy gains of PT and ART in Table~\ref{tab:gain} are therefore mainly corrections of the threshold.
+No package method raised AUC significantly (Table~\ref{tab:auc}). GFK across participants with tangent space features came
+closest (\val{auc.subject.raw.ts.gfk}, Holm-corrected $P=\val{auc.subject.raw.ts.gfk.p}$). GFK keeps ten principal
+directions of each domain, but dimension reduction alone did not have this effect: projecting the centered features on 10
+or 20 principal components of the pooled trials changed AUC by \val{pca.auc.center.pca10} and
+\val{pca.auc.center.pca20} relative to centering. For PT and ART, the change across sessions was close to zero, for
+example \val{auc.session.raw.csp.art} for ART with CSP features. OT and RD lowered AUC markedly with tangent space
+features. The accuracy gains of PT and ART in Table~\ref{tab:gain} therefore come mainly from correcting the threshold.
 
-Covariance alignment gave some evidence of a better ranking of the trials. Across sessions with CSP features, Euclidean and Riemannian alignment raised AUC by
-\val{alignauc.session.csp.ea} and \val{alignauc.session.csp.ra}. Across participants with tangent space features, Riemannian alignment raised it by
-\val{alignauc.subject.ts.ra}; for Euclidean alignment the interval includes zero (\val{alignauc.subject.ts.ea}). Among the simple steps applied to the
-features, domain z-scoring raised AUC across participants with tangent space features (\val{auc.subject.raw.ts.zscore}). These intervals are not corrected for multiplicity.
+There was some evidence that covariance alignment improves the ranking of the trials. Across sessions with CSP features,
+Euclidean and Riemannian alignment raised AUC by \val{alignauc.session.csp.ea} and \val{alignauc.session.csp.ra},
+respectively. Across participants with tangent space features, Riemannian alignment raised it by
+\val{alignauc.subject.ts.ra}; for Euclidean alignment, the interval includes zero (\val{alignauc.subject.ts.ea}). Among
+the simple steps applied to the features, domain z-scoring raised AUC across participants with tangent space features
+(\val{auc.subject.raw.ts.zscore}). These intervals are not corrected for multiplicity.
 
 \input{table_auc.tex}
 
 \subsection{Cost without a shift}
 
-When source and target were halves of the same session, there was nothing to correct. With CSP features most methods were
-harmless. With tangent space features several lost accuracy: RD \val{gain.split.raw.ts.rd}, OT
+When source and target were halves of the same session, there was no shift to correct. With CSP features, most methods
+were harmless. With tangent space features, several lost accuracy: RD \val{gain.split.raw.ts.rd}, OT
 \val{gain.split.raw.ts.ot}, M3D \val{gain.split.raw.ts.m3d}, SA \val{gain.split.raw.ts.sa} and CORAL
-\val{gain.split.raw.ts.coral}. For PT and ART the change was below one percentage point. RD pairs the principal axes of
+\val{gain.split.raw.ts.coral}. For PT and ART, the change was below one percentage point. RD pairs the principal axes of
 the two domains by their rank. With many features and few trials, the order of axes with similar variance is
-arbitrary, and the rotation then mixes unrelated directions. The sensitivity of RD to the computer (Section~\ref{sec:software}) fits this explanation.
+arbitrary, and the rotation then mixes unrelated directions. The sensitivity of RD to the computer used
+(Section~\ref{sec:software}) is consistent with this explanation.
 
 \subsection{Few trials and unbalanced classes}
 
-Centering, PT and ART kept their gain when the target was adapted in blocks of ten trials (Figure~\ref{fig:robustness}).
-M3D did not: with tangent space features its change was \val{batch.session.raw.ts.10.m3d} for blocks of ten and
-\val{batch.session.raw.ts.40.m3d} for blocks of 40. The first stage of M3D usually returns close to 30 components, while its second stage can keep at most one
-fewer than the number of target trials, so with short blocks most components are discarded. To test this explanation, which was not part of the plan, we
-capped the first stage at the same number, using up to eight blocks from each of the first two target sessions. The change for blocks of ten went from \val{m3d.10.uncapped} to
-\val{m3d.10.capped}. The loss is thus a property of the default component count and not of the method. We have since added this
-cap to the package. All other results in this paper come from the version without it.
+Centering, PT and ART kept their gains when the target was adapted in blocks of ten trials
+(Figure~\ref{fig:robustness}). M3D did not: with tangent space features, its change was
+\val{batch.session.raw.ts.10.m3d} for blocks of ten and \val{batch.session.raw.ts.40.m3d} for blocks of 40. The first
+stage of M3D usually returns close to 30 components, whereas its second stage can keep at most one fewer than the number
+of target trials, so with short blocks most components are discarded. To test this explanation, we capped the first stage
+at the same number, using up to eight blocks from each of the first two target sessions. This test was not part of the
+plan. The change for blocks of ten went from \val{m3d.10.uncapped} to \val{m3d.10.capped}. The loss is thus a property of
+the default component count and not of the method. We have since added this cap to the package. All other results in this
+paper come from the version without it.
 
 With an 80:20 class ratio in the target, the gain of centering fell from \val{ratio.session.raw.csp.0.5.center.m} to
 \val{ratio.session.raw.csp.0.2.center.m} \pp{} with CSP features and from \val{ratio.session.raw.ts.0.5.center.m} to
-\val{ratio.session.raw.ts.0.2.center.m} with tangent space features. The other methods that equate the means lost a similar
-amount. This is expected, because the mean of an unbalanced target is pulled towards the frequent class.
+\val{ratio.session.raw.ts.0.2.center.m} with tangent space features. The other methods that equate the means lost a
+similar amount. This is expected, because the mean of an unbalanced target is pulled toward the more frequent class.
 
 \begin{figure}[tb]
 \centering\includegraphics[width=\linewidth]{robustness.pdf}
-\caption{Change in balanced accuracy from no adaptation (percentage points) across sessions, for raw inputs. Left: the target is adapted
-in consecutive blocks. Right: the target is subsampled to a given class ratio, at equal numbers of trials.}
+\caption{Change in balanced accuracy relative to no adaptation (percentage points) across sessions, for raw inputs. Left:
+the target is adapted in consecutive blocks. Right: the target is subsampled to a given class ratio, at equal numbers of
+trials.}
 \label{fig:robustness}
 \end{figure}
 
 \subsection{Distances and choice of method}
 
-Smaller distances went with higher accuracy, but weakly (Figure~\ref{fig:distances}A). Across sessions the mean rank
-correlation was \val{rho.session.csp.MMD} for MMD with CSP features and \val{rho.session.ts.MMD} with tangent space features. The
-Wasserstein distance was the least informative with tangent space features (\val{rho.session.ts.Wasserstein}).
+Smaller distances were associated with higher accuracy, but only weakly (Figure~\ref{fig:distances}A). Across sessions,
+the mean rank correlation for MMD was \val{rho.session.csp.MMD} with CSP features and \val{rho.session.ts.MMD} with
+tangent space features. With tangent space features, the Wasserstein distance was the least informative
+(\val{rho.session.ts.Wasserstein}).
 
-Choosing the method with the smallest distance was no better than centering (Figure~\ref{fig:distances}B). No rule was significantly better than centering in either
-problem. With tangent space features across sessions, selection by MMD gained \val{select.session.ts.MMD}, which was
-\val{selectcenter.session.ts.MMD} relative to centering, while the method that was best on the other
-datasets gained \val{select.session.ts.fixed}. PAD selected OT in most of these cases, which made the domains hard to
-tell apart and also removed class information (\val{select.session.ts.PAD}).
+Choosing the method with the smallest distance was no better than centering (Figure~\ref{fig:distances}B). No rule was
+significantly better than centering in either problem. With tangent space features across sessions, selection by MMD
+gained \val{select.session.ts.MMD} over no adaptation, which was \val{selectcenter.session.ts.MMD} relative to centering.
+The method that was best on the other datasets gained \val{select.session.ts.fixed}. PAD selected OT in most of these
+cases. OT made the domains hard to tell apart, but it also removed class information (\val{select.session.ts.PAD}).
 
-The oracle, which chooses for each target after seeing its labels, gained \val{select.session.ts.oracle}. This should not be read as room for improvement. The same oracle
-gained \val{select.split.ts.oracle} on halves of a single session, where there is no shift to correct. Much of its advantage is
-the result of picking the best of twelve noisy scores.
+The oracle, which chooses for each target after seeing its labels, gained \val{select.session.ts.oracle}. This should not
+be read as room for improvement: the same oracle gained \val{select.split.ts.oracle} on halves of a single session, where
+there is no shift to correct. Much of its advantage comes from picking the best of twelve noisy scores.
 
 \begin{figure}[tb]
 \centering\includegraphics[width=\linewidth]{distances.pdf}
-\caption{Label-free distances as a guide. (A) Mean Spearman correlation between distance and accuracy over the methods, within each target. Negative values
-mean that smaller distances go with higher accuracy. (B) Gain over no adaptation when a rule chooses the method for each target.
-Bars are 95\% confidence intervals.}
+\caption{Label-free distances as a guide to the choice of method. (A) Mean Spearman correlation between distance and
+accuracy over the methods, within each target. Negative values mean that smaller distances go with higher accuracy. (B)
+Gain over no adaptation when a rule chooses the method for each target. Bars are 95\% confidence intervals.}
 \label{fig:distances}
 \end{figure}
 
 \subsection{Sensitivity analyses and running time}\label{sec:sensitivity}
 
 With logistic regression, centering again gained about three \pp{} (\val{lr.session.raw.csp.center} and
-\val{lr.session.raw.ts.center} across sessions), and no package method gained clearly more. Fewer components were harmful for the subspace
-methods: with two components and tangent space features the change was \val{size.session.raw.ts.sa:2} for SA and \val{size.session.raw.ts.tca:2} for TCA. With raw inputs, no method was significantly better than centering at any component count, even without correction. GFK with its default of ten dimensions leaves the decoding of six CSP features unchanged. The subspace is then the whole
-space, and GFK only multiplies all features by the same factor. Accuracy differed between datasets (Table~\ref{tab:bydataset}).
+\val{lr.session.raw.ts.center} across sessions), and no package method gained clearly more. Using fewer components harmed
+the subspace methods: with two components and tangent space features, the change was \val{size.session.raw.ts.sa:2} for SA
+and \val{size.session.raw.ts.tca:2} for TCA. With raw inputs, no method was significantly better than centering at any
+component count, even without correction. With its default of ten dimensions, GFK leaves the decoding of six CSP features
+unchanged, because the subspace is then the whole space and GFK only multiplies all features by the same factor. Accuracy
+differed between datasets (Table~\ref{tab:bydataset}).
 
-The copied recordings (Section~\ref{sec:copies}) had little influence on the main results. In the first run, with all \Nall{} participants, ART gained
-\val{all.session.raw.csp.art} across sessions with CSP features and centering \val{all.session.raw.csp.center}. One conclusion changed. In that run, GFK on centered
-tangent space features across participants was just significant (\val{all.subject.centered.ts.gfk}, Holm-corrected $P=\val{all.subject.centered.ts.gfk.p}$), and it no longer was
-without the copied recordings. When we left out Ma2022 completely, no method added a significant gain to centering or alignment either, and ART gained \val{noma.session.raw.csp.art}
-across sessions with CSP features.
+The duplicate recordings (Section~\ref{sec:copies}) had little influence on the main results. In the first run, with all
+\Nall{} participants, ART gained \val{all.session.raw.csp.art} and centering gained \val{all.session.raw.csp.center}
+across sessions with CSP features. One conclusion changed. In that run, the gain of GFK on centered tangent space features
+across participants was just significant (\val{all.subject.centered.ts.gfk}, Holm-corrected
+$P=\val{all.subject.centered.ts.gfk.p}$); without the duplicate recordings, it no longer was. When we left out Ma2022
+completely, again no method added a significant gain to centering or alignment, and ART gained
+\val{noma.session.raw.csp.art} across sessions with CSP features.
 
 Most methods took well under a second. The exception was ART, which needed \val{time.231.150.art}~s for 231 features and
-\val{time.861.120.art}~s for 861, on an idle machine with one thread (median of three runs on simulated features). PT needed \val{time.861.120.pt}~s for 861 features and
-reached the same accuracy.
+\val{time.861.120.art}~s for 861, on an idle machine with one thread (median of three runs on simulated features). PT
+needed \val{time.861.120.pt}~s for 861 features and reached the same accuracy.
 
 \input{table_by_dataset.tex}
 
 \section{Discussion}
 
-Ten adaptation methods with different theories led to a simple result. Those that helped across sessions were those that equate the
-means of the two domains, and they helped by as much as equating the means alone. Matching the covariance as well, as PT
-and ART do, was harmless but gave no further gain. Methods that leave the mean difference in place did not help. The AUC of PT and ART did not improve, which
-locates most of their benefit in the decision threshold.
+Ten adaptation methods built on different theories led to one simple result. The methods that helped across sessions were
+those that equate the means of the two domains, and they helped by as much as equating the means alone. Matching the
+covariance as well, as PT and ART do, was harmless but gave no further gain. Methods that leave the mean difference in
+place did not help. PT and ART did not improve AUC, which locates most of their benefit in the decision threshold.
 
-No method was a clear exception. GFK on centered tangent space features came closest, across participants, but its gain was not significant after correction.
-In our first run, which still contained copied recordings, the same gain was just below the threshold. A single result of this size, among many comparisons, is weak evidence.
+No method was a clear exception. GFK on centered tangent space features came closest, across participants, but its gain
+was not significant after correction. In our first run, which still contained the duplicate recordings, the $P$ value of
+the same comparison was just below the threshold. A single result of this size, among many comparisons, is weak evidence.
 
-This does not mean that the shift between sessions is only a shift of the mean. A gap to within-session decoding
-remained: \val{acc.session.raw.ts.center}\% with centering against \val{acc.session.raw.ts.within}\% with
-tangent space features. Part of this gap reflects the advantage of training on the same session and with target labels. The rest is a change that the
-unlabeled feature distribution did not reveal to these methods. Riemannian alignment recovered a little more across participants with tangent space
-features. It acts on the channels, before the features are formed, where the change of electrode position or impedance has its effect.
+These results do not mean that the shift between sessions is only a shift of the mean. A gap to within-session decoding
+remained: with tangent space features, accuracy was \val{acc.session.raw.ts.center}\% with centering and
+\val{acc.session.raw.ts.within}\% within the session. Part of this gap reflects the advantage of training on the same
+session and with target labels. The rest is a change that the unlabeled feature distribution did not reveal to these
+methods. Riemannian alignment recovered a little more across participants with tangent space features. It acts on the
+channels, before the features are formed, where a change in electrode position or impedance has its effect.
 
 \subsection{Relation to earlier work}
 
-Adjusting the bias of a classifier was proposed for online BCI two decades ago~\cite{shenoy2006}. Recentering is also
-the first step of Riemannian Procrustes analysis~\cite{rodrigues2019}, and our results indicate that most of the unsupervised benefit lies in that step. In SKADA-Bench, the
-methods with the largest gains on EEG were CORAL and linear optimal transport~\cite{lalou2025}. Linear optimal transport matches means and
-covariances, as PT and ART do here, so the two studies agree on that point. They differ on CORAL, which gave no gain in our
-data. That benchmark had a multiclass task and nine participants, tuned its methods and used other classifiers. In emotion recognition, Lan et al.\ reported gains of 7 to 13
-\pp{} for transductive adaptation~\cite{lan2019}. Our gains are smaller, and the difference may come from the task, the features or
-the baseline. Euclidean alignment has a large effect in deep networks~\cite{junqueira2024}. With our linear classifiers, alignment of the
-signals was at least as good as any transformation of the features.
+Adjusting the bias of a classifier was proposed for online BCIs two decades ago~\cite{shenoy2006}. Recentering is also
+the first step of Riemannian Procrustes analysis~\cite{rodrigues2019}, and our results indicate that most of the benefit
+of unsupervised adaptation lies in that step. In SKADA-Bench, the methods with the largest gains on EEG were CORAL and
+linear optimal transport~\cite{lalou2025}. Linear optimal transport matches means and covariances, as PT and ART do here,
+so the two studies agree on that point. They differ on CORAL, which gave no gain in our data. That benchmark had a
+multiclass task and nine participants, tuned its methods and used other classifiers. In emotion recognition, Lan et al.\
+reported gains of 7 to 13 \pp{} for transductive adaptation~\cite{lan2019}. Our gains are smaller, and the difference may
+come from the task, the features or the baseline. Euclidean alignment has a large effect in deep
+networks~\cite{junqueira2024}. With our linear classifiers, aligning the signals was at least as good as any
+transformation of the features.
 
 \subsection{Recommendations}\label{sec:recommendations}
 
-For users who decode motor imagery with linear classifiers:
+For users who decode motor imagery with linear classifiers, we recommend the following.
 \begin{itemize}
-\item Center the features of each domain or align the covariance matrices. Between people with tangent space features, Riemannian alignment was about one
-point better than centering.
+\item Center the features of each domain or align the covariance matrices. Across participants with tangent space
+features, Riemannian alignment was about one point better than centering.
 \item If a feature-level method is wanted, PT is a safe choice. ART was equally accurate but slower.
-\item Do not use RD, or SA, OT and M3D with high-dimensional features, without checking them on data from the same setup. Use MIDA with
-\texttt{max=False}, which is now the default.
-\item Do not select a method by the distance between the adapted domains alone.
-\item Expect less from any of these steps when the classes in the target are unbalanced.
+\item Do not use RD, or SA, OT and M3D with high-dimensional features, without first checking them on data from the same
+setup. Use MIDA with \texttt{max=False}, which is now the default.
+\item Do not choose a method only by the distance between the adapted domains.
+\item Expect less from any of these steps when the target classes are unbalanced.
 \end{itemize}
-For studies of new methods, three additions cost little: a centering baseline, AUC next to accuracy, and a control in which source and target
-come from the same session. Without them, a correction of the threshold can be mistaken for better alignment of the classes. A fourth step is to search the data for copied
-recordings. Our script for this needs less than a minute for all nine datasets once the trial covariances are computed.
+For studies of new methods, three additions cost little: a centering baseline, AUC alongside accuracy, and a control in
+which source and target come from the same session. Without them, a correction of the threshold can be mistaken for better
+alignment of the classes. A fourth step is to search the data for duplicate recordings. Once the trial covariances are
+computed, our script does this for all nine datasets in less than a minute.
 
-The benchmark has led to two changes in the package since the tested version. MIDA now uses the objective of the original paper by default, and the
-first stage of M3D limits its component count for small targets. Its documentation now states that the geodesic distance is
-zero when trials outnumber features, that GFK only rescales the data when its dimension reaches the number of features, and that GFK needs centered input.
+The benchmark has led to two changes in the package since the tested version. MIDA now uses the objective of the original
+paper by default, and the first stage of M3D limits its component count for small targets. The documentation now also
+states that the geodesic distance is zero when trials outnumber features, that GFK only rescales the data when its
+dimension reaches the number of features, and that GFK needs centered input.
 
 \subsection{Limitations}
 
-All methods ran with default settings. Tuning might help some of them, although the component analysis gives little sign of it, and tuning
-without target labels is an open problem~\cite{lalou2025}. We used linear classifiers. A nonlinear classifier may respond differently to the
-same transformation. Adaptation was transductive: the target trials being classified were also the trials used
-to adapt, in full or in blocks. Trials were filtered in a single band and were not cleaned beyond the published files. Cross-session problems used one
-source session, and a longer history may change the ranking. The cross-participant analysis pooled the
-source participants and did not weight or select them~\cite{shen2026}. In that analysis the targets of a dataset share most of their
-source trials, so they are not fully independent and the intervals may be somewhat narrow. In Ma2020 and Ma2022, accuracy across
-participants stayed close to chance with every method, so these datasets could show little difference. The results concern motor imagery and may not hold for other paradigms.
-The author develops the package that was tested. The plan was therefore written before the full run, and unfavorable results are
-reported in full.
+All methods were run with default settings. Tuning might help some of them, although the component analysis gives little
+sign of this, and tuning without target labels is an open problem~\cite{lalou2025}. We used linear classifiers; a
+nonlinear classifier may respond differently to the same transformation. Adaptation was transductive: the target trials
+being classified were also the trials used to adapt, in full or in blocks. Trials were filtered in a single band and were
+not cleaned beyond the published files. The cross-session problems used one source session, and a longer history may
+change the ranking. The cross-participant analysis pooled the source participants and did not weight or select
+them~\cite{shen2026}. In that analysis, the targets of a dataset share most of their source trials, so they are not fully
+independent, and the intervals may be somewhat too narrow. In Ma2020 and Ma2022, accuracy across participants stayed
+close to chance with every method, so these datasets could show little difference between methods. The results concern
+motor imagery and may not hold for other paradigms. The author develops the package that was tested. For this reason, the
+plan was written before the full run, and unfavorable results are reported in full.
 
 \section{Conclusion}
 
-On nine motor imagery datasets, the best feature-level domain adaptation methods improved decoding by about three
-\pp, which is what centering each domain achieves. No method added a significant gain to centering or to covariance alignment. We provide the benchmark with the DA4BCI-Python package so that
-new methods can be tested against these simple baselines.
+On nine motor imagery datasets, the best feature-level domain adaptation methods improved decoding by about three \pp,
+which is what centering each domain achieves. No method added a significant gain to centering or to covariance alignment.
+We provide the benchmark with the DA4BCI-Python package so that new methods can be tested against these simple baselines.
 
 \section*{Data and code availability}
 
@@ -452,8 +494,8 @@ All datasets are public. BNCI2014\_001 and BNCI2014\_004 are distributed by
 \doi{10.6084/m9.figshare.2061654}; Zhou2020, \doi{10.21227/f1c7-7x89}; Kumar2024, \doi{10.5281/zenodo.10694880}; Ma2020,
 \doi{10.7910/DVN/RBN3XG}; Ma2022, \doi{10.6084/m9.figshare.19228725}; Yang2025, \doi{10.25452/figshare.plus.22671172}; Stieger2021,
 \doi{10.6084/m9.figshare.13123148.v1}. The package is available at \url{https://github.com/Yiming-S/DA4BCI-Python} and archived at
-\doi{10.5281/zenodo.25343489}. The benchmark scripts, the plan, the participant-level scores and all tables are in its folder
-\texttt{benchmark/real\_eeg}.
+\doi{10.5281/zenodo.25343489}. The benchmark scripts, the plan, the participant-level scores and all tables are in the folder
+\texttt{benchmark/real\_eeg} of the repository.
 
 \section*{Ethics}
 
@@ -468,7 +510,7 @@ The author is a developer of DA4BCI-Python.
 \bibliography{references}
 
 \appendix
-\section{Copied recordings}
+\section{Duplicate recordings}
 
 \input{table_copies.tex}
 
