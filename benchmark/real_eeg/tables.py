@@ -1,4 +1,8 @@
-"""Write the LaTeX tables and every number quoted in the manuscript."""
+"""Write the LaTeX tables and every number quoted in the manuscript.
+
+python figures.py TABLES paper/figures
+python tables.py TABLES DATA results/environment.json paper
+"""
 import json
 import re
 import sys
