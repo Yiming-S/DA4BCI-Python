@@ -168,6 +168,6 @@ If you used the Python package, cite the archived release and give the version. 
 
 > Shen, Y., & Degras, D. (2026). *DA4BCI-Python* (v0.4.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343489](https://doi.org/10.5281/zenodo.25343489)
 
-[All versions on Zenodo](https://doi.org/10.5281/zenodo.25343489) · [Citation metadata](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CITATION.cff)
+[All versions on Zenodo](https://doi.org/10.5281/zenodo.25343489) · [Version 0.4.0](https://doi.org/10.5281/zenodo.25763114) · [Citation metadata](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CITATION.cff)
 
 [Project page](https://yimings.com.cn/portfolio/2026-python-package-da4bci/) · [Changes](https://github.com/Yiming-S/DA4BCI-Python/blob/main/CHANGELOG.md) · [MIT license](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE)
