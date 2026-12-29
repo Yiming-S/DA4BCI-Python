@@ -1,7 +1,7 @@
 # Compare the R and Python implementations
 
-Both packages changed CORAL and the scaling of small regularization constants after
-Python version 0.3.0 and R version 0.2.0. Compare checkouts that both have these changes.
+Compare Python version 0.4.0 or later with R version 0.3.0 or later. Earlier versions
+differ in CORAL and in the scaling of small regularization constants.
 
 ## Independent EEG feature extraction and classification
 

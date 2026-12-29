@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+The version numbers of the Python and R packages are independent. Version 0.3.0
+of the R package has the same changes. The comparison scripts in `validation/`
+need that version or a later one.
+
+* CORAL outputs change unless both domains are centered. Results of ART, RD, the
+  Mahalanobis distance and PAD change only for features with small variances.
+  Recompute analyses that use them, including classification results.
 * CORAL now maps the centered source and adds the target mean, as PT and ART do.
   Before, the covariance map also multiplied the source mean, which could move
   the domains further apart. In the EEG tutorial the distance between the means
@@ -19,8 +26,6 @@
   The mean started at 0, so a constant stream of 10 raised an alarm after six
   observations. It is now the plain average of the first `1 / (1 - alpha)`
   observations and then forgets old ones as before.
-* The development version of the R package has the same changes. The comparison
-  scripts in `validation/` need it.
 
 ## 0.3.0
 
