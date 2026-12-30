@@ -50,6 +50,10 @@ For :doc:`cross-session EEG decoding with MNE-Python and scikit-learn <eeg>`, us
 from the first session to train a classifier. DA4BCI uses unlabeled target trials from the second
 session for alignment. Keep their labels for scoring.
 
+:doc:`Choose a method <choose>` · :doc:`Cite DA4BCI <cite>` ·
+`Python project overview <https://yimings.com.cn/portfolio/2026-python-package-da4bci/>`__ ·
+`R documentation <https://yiming-s.github.io/DA4BCI/>`__
+
 Install
 -------
 
@@ -83,6 +87,19 @@ The example simulates two sessions. It trains a classifier on session 1 and test
 The labels of session 2 are used only to count correct predictions.
 
 Always use the two returned matrices together. Several methods change both sessions, and some return fewer columns.
+
+Working with EEG trials
+-----------------------
+
+In Python, the :doc:`motor imagery tutorial <eeg>` uses MNE-Python to turn each trial into
+14 band-power features. It compares three alignment methods against a classifier trained
+without adaptation.
+
+In R, you can whiten the signals with `eegwhiten <https://yiming-s.github.io/eegwhiten/>`__
+and extract trial features with `BCIFeatR <https://yiming-s.github.io/BCIFeatR/>`__.
+Fit these transforms on the training session and reuse them on the second session.
+The `cross-session classification tutorial in R <https://yimings.com.cn/eeg-cross-session-classification-in-r/>`__
+shows how to use the resulting feature matrices with DA4BCI.
 
 Methods
 -------
