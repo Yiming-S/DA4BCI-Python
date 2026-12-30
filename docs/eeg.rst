@@ -1,12 +1,22 @@
 .. meta::
-   :description: Cross-session EEG decoding with MNE-Python, scikit-learn and DA4BCI. Go from epochs to band power features, align two sessions and predict without target labels.
+   :description: Cross-session EEG decoding with MNE-Python, scikit-learn and DA4BCI. Extract band power from motor imagery trials and compare CORAL, SA and ART without target labels.
 
-Cross-session EEG decoding with MNE and scikit-learn
-====================================================
+.. _cross-session-eeg-decoding-with-mne-and-scikit-learn:
 
-This guide goes from MNE epochs to predictions in a second recording. The code also works for your own epochs. Here the
-two recordings are simulated: 80 trials of left and right hand imagery on seven channels. In the second recording every
-electrode has another gain.
+Cross-session EEG decoding with MNE-Python and scikit-learn
+============================================================
+
+How do you train a motor imagery classifier on one EEG recording and use it on another?
+This example extracts band power with MNE-Python, aligns the features with DA4BCI and
+fits a linear discriminant classifier with scikit-learn.
+
+Each simulated session contains 80 trials of left or right hand imagery on seven channels.
+The second session changes the gain on six channels. To use your own recordings, replace
+``epochs_1`` and ``epochs_2`` with your MNE epochs and use the same event codes for each class.
+
+.. code-block:: sh
+
+   python -m pip install da4bci mne
 
 1. Compute features
 -------------------
@@ -15,6 +25,9 @@ The log power in 8–12 Hz and 13–30 Hz gives 14 features per trial.
 
 .. example::
    :hidden: two_recordings
+
+   import mne
+   import numpy as np
 
    def band_power(epochs):
        spectrum = epochs.compute_psd(method="multitaper", fmin=8, fmax=30, verbose="error")
@@ -31,6 +44,11 @@ recordings.
 
 2. Align the recordings and predict
 -----------------------------------
+
+Can you adapt without labels from the second session? Yes. :doc:`CORAL <methods/coral>`,
+:doc:`SA <methods/sa>` and :doc:`ART <methods/art>` use the entire batch of unlabeled target trials.
+Only the accuracy calculation needs the second session's labels. For decisions as each trial
+arrives, use :doc:`online recentering <online>`.
 
 .. example::
    :continue:
@@ -65,6 +83,9 @@ covariance. Use it before spatial filters such as CSP, or before a neural networ
    source, target = band_power(aligned(epochs_1)), band_power(aligned(epochs_2))
    print(f"Euclidean alignment  {decoder.fit(source, labels).score(target, truth):.0%}")
 
+For EEG whitening and covariance alignment in R, see the `eegwhiten tutorial
+<https://yiming-s.github.io/eegwhiten/articles/eegwhiten-intro.html>`__.
+
 Things to watch
 ---------------
 
@@ -74,14 +95,13 @@ Things to watch
   in the target recording. :doc:`LSC <methods/lsc>` corrects for this when the classes are well separated.
 - **Several source sessions.** Align each one with the target by itself, then join the returned source matrices. This
   works for methods that leave the target unchanged: CORAL, RD, PT, ART and OT.
-- **Time.** This guide uses the complete second recording to align it. To predict trial by trial, see :doc:`online`.
 
 Real recordings
 ---------------
 
-The repository has a `tutorial with real EEG
-<https://github.com/Yiming-S/DA4BCI-Python/blob/main/examples/eeg/README.md>`__: 45 trials from two participants of the
-PhysioNet EEG Motor Movement/Imagery Dataset, with a feature table that works offline.
+The `PhysioNet motor imagery tutorial <https://github.com/Yiming-S/DA4BCI-Python/blob/main/examples/eeg/README.md>`__
+uses 45 trials from two participants. Train on one run, then compare predictions on another run from
+the same participant and on a run from a different participant. The included feature table works offline.
 
 Reference
 ---------

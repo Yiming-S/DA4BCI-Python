@@ -1,5 +1,5 @@
 .. meta::
-   :description: DA4BCI is a Python package with eleven domain adaptation methods for EEG. Align features across sessions or participants and decode without target labels.
+   :description: Compare 11 EEG domain adaptation methods in Python. Align features across sessions or participants, measure distribution shift and decode unlabeled target trials.
 
 DA4BCI: domain adaptation for EEG in Python
 ===========================================
@@ -42,11 +42,13 @@ DA4BCI: domain adaptation for EEG in Python
 
    All functions <api>
 
-An EEG decoder that works in one session often fails in the next. The electrodes sit elsewhere, the signals have
-another strength, and the features move. DA4BCI brings the trials of both sessions back together, so that a classifier
-trained on the first session can be used on the second. It needs no class labels from the second session.
+DA4BCI is a Python package for aligning EEG features across recording sessions or participants.
+Use :func:`~da4bci.domain_adaptation` to compare 11 methods on the same two feature matrices.
+Each row represents one trial. Both matrices must have the same features in the same order.
 
-The package has eleven methods behind one function. The input is a table of features per session, with one trial per row.
+For :doc:`cross-session EEG decoding with MNE-Python and scikit-learn <eeg>`, use labeled trials
+from the first session to train a classifier. DA4BCI uses unlabeled target trials from the second
+session for alignment. Keep their labels for scoring.
 
 Install
 -------
@@ -57,8 +59,10 @@ Install
 
 It needs Python 3.9 or later, NumPy, SciPy, scikit-learn and Matplotlib.
 
-First example
--------------
+.. _first-example:
+
+Align two sessions with CORAL
+-----------------------------
 
 The example simulates two sessions. It trains a classifier on session 1 and tests it on session 2, before and after
 :doc:`CORAL <methods/coral>`.
@@ -129,7 +133,8 @@ Methods
 Next steps
 ----------
 
-- :doc:`Use it with MNE-Python and scikit-learn <eeg>`, from epochs to predictions.
+- :doc:`Extract band power from EEG epochs and classify motor imagery <eeg>`.
 - :doc:`Decode while the trials arrive <online>`, without waiting for the end of the session.
 - :doc:`Measure how far two sessions are apart <measure>`.
-- `R package <https://yiming-s.github.io/DA4BCI/>`__ with the same methods. Python 0.4.0 and R 0.3.0 give the same results.
+- `Compare the Python and R implementations <https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md>`__
+  on the same recordings, or use the `R package documentation <https://yiming-s.github.io/DA4BCI/>`__.

@@ -1,12 +1,10 @@
-If you used the Python package, cite the archived release and give the version. This DOI covers all versions.
-
-> Shen, Y., & Degras, D. (2026). *DA4BCI-Python* (v0.4.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343489](https://doi.org/10.5281/zenodo.25343489)
-
 # DA4BCI-Python
 
 [![PyPI](https://img.shields.io/pypi/v/da4bci.svg)](https://pypi.org/project/da4bci/) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343489.svg)](https://doi.org/10.5281/zenodo.25343489) [![Tests](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI-Python/actions/workflows/ci.yml) [![Python version](https://img.shields.io/badge/Python-3.9%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/LICENSE) [![Documentation](https://img.shields.io/badge/docs-website-325570)](https://yiming-s.github.io/DA4BCI-Python/) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](validation/README.md)
 
-EEG features can shift across recording sessions or participants. **DA4BCI-Python lets you compare 11 domain adaptation methods in Python and measure how the distributions change.**
+**DA4BCI is a Python package for EEG domain adaptation.** Compare 11 methods for aligning features across sessions or participants and measure the distribution shift before and after alignment.
+
+The [cross-session EEG decoding tutorial](https://yiming-s.github.io/DA4BCI-Python/eeg.html) uses MNE-Python and scikit-learn to train a decoder on one recording and adapt to unlabeled trials from another. The [R package](https://yiming-s.github.io/DA4BCI/) implements the same 11 methods.
 
 **[Documentation website](https://yiming-s.github.io/DA4BCI-Python/)** · [Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](examples/eeg/README.md) · [Methods](#methods) · [Python parameters](docs/parameters.md) · [Benchmarks](benchmark/README.md) · [R version](https://github.com/Yiming-S/DA4BCI) · [Citation](#authors-and-citation)
 
